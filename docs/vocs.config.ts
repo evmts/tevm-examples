@@ -26,7 +26,6 @@ export default defineConfig({
 			text: 'tevm.sh family',
 			items: [
 				{ text: 'tevm.sh — core', link: 'https://tevm.sh' },
-				{ text: 'utils.tevm.sh', link: 'https://utils.tevm.sh' },
 				{ text: 'contract.tevm.sh', link: 'https://contract.tevm.sh' },
 				{ text: 'logger.tevm.sh', link: 'https://logger.tevm.sh' },
 				{ text: 'test.tevm.sh', link: 'https://test.tevm.sh' },

@@ -1,44 +1,31 @@
-<p align="center">
-  <a href="https://tevm.sh/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png">
-      <img alt="wagmi logo" src="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png" width="auto" height="300">
-    </picture>
-  </a>
-</p>
+# @tevm/example-bun
 
-<p align="center">
-  Tevm bun example
-<p>
+Example project demonstrating [Tevm](https://tevm.sh/) Solidity imports and a forked memory client with [Bun](https://bun.sh) and `@tevm/bun-plugin`.
 
-To use this plugin with Visual Studio Code, you should set your workspace's version of TypeScript, which will load plugins from your tsconfig.json file.
+## Getting started
 
-For instructions, see: [Using the workspace version of TypeScript](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-the-workspace-version-of-typescript).
+```sh
+pnpm install
+pnpm dev
+```
 
-## ✨ What is this?
+## Testing
 
-Example project of using Bun with Tevm
+```sh
+pnpm typecheck
+pnpm test       # unit tests
+pnpm test:e2e   # bun test compiling ExampleContract.sol via @tevm/bun-plugin
+```
 
-# 🤝 Getting Started
+To run the fork RPC tests, set `RPC_URL` in your environment. See [examples.tevm.sh/guides/bun](https://examples.tevm.sh/guides/bun) for the full walkthrough.
 
-Run `npm run dev` in your terminal
+## See also
 
-## 🩹 Rough edges
-
-#### Typechecking
-
-Typechecking is disabled in the next.config.ts. Your editor will typecheck and provide diagnostics correctly but the NEXT.js build is not configured yet.
-
-Full TypeChecking will be available soon in one of the next few releases of Tevm alpha after it migrates the langauge server to [volar](https://volarjs.github.io/)
-
-## ⭐ Github
-
-If you like Tevm give it a ⭐ at the [Tevm monorepo](https://github.com/evmts/tevm)
-
-## 🔗 See also
-
-- Check out [Next example](https://github.com/orgs/tevm/repositories) for an example of Tevm wagmi and Next
-- Check out [Vite example](https://github.com/evmts/tevm/tree/main/examples/vite) for an example of Tevm wagmi and Vite
+- [esbuild example](../esbuild)
+- [Next.js example](../next)
+- [SvelteKit + Ethers example](../svelte-ethers)
+- [Vite + React example](../vite)
+- [Tevm core repository](https://github.com/evmts/tevm)
 
 ## Testing
 

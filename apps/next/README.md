@@ -167,7 +167,7 @@ You will find references to any code or ideas that were used in the project dire
 
 ## Contributing
 
-See [Contributing](../../README.md#contributing-💻) at the root of the repository.
+See the [workspace README](../../README.md) at the root of the repository.
 
 ## License
 

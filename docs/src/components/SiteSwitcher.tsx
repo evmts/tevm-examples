@@ -1,6 +1,5 @@
 const sites = [
 	{ name: 'tevm.sh', href: 'https://tevm.sh', desc: 'The umbrella package and project docs' },
-	{ name: 'utils.tevm.sh', href: 'https://utils.tevm.sh', desc: 'Shared low-level utilities' },
 	{ name: 'contract.tevm.sh', href: 'https://contract.tevm.sh', desc: 'Typed contract objects' },
 	{ name: 'logger.tevm.sh', href: 'https://logger.tevm.sh', desc: 'Structured EVM logging' },
 	{ name: 'test.tevm.sh', href: 'https://test.tevm.sh', desc: 'Matchers and test utilities' },

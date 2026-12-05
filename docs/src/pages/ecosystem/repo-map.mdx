@@ -12,7 +12,10 @@ Tevm is developed across several repositories. This page explains which one owns
 
 | Repository | Contains | Consumes Tevm via |
 | --- | --- | --- |
-| [`evmts/tevm`](https://github.com/evmts/tevm) | The Tevm packages themselves: `tevm`, `@tevm/contract`, `@tevm/ethers`, `@tevm/jsonrpc`, the bundler plugins, `@tevm/ts-plugin`, and the core docs sites | `workspace:^` links |
+| [`evmts/tevm`](https://github.com/evmts/tevm) | Core EVM node packages (`tevm`, `@tevm/node`, `@tevm/memory-client`, `@tevm/actions`, `@tevm/jsonrpc`) and core docs | `workspace:^` links |
+| [`evmts/tevm-contract`](https://github.com/evmts/tevm-contract) | `@tevm/contract` — shared type-safe contract kernel | published npm versions |
+| [`evmts/tevm-bundler`](https://github.com/evmts/tevm-bundler) | Solidity compiler, bundler plugins (`@tevm/bun-plugin`, `@tevm/esbuild-plugin`, `@tevm/vite-plugin`, …), and `@tevm/ts-plugin` | published npm versions |
+| [`evmts/tevm-ethers`](https://github.com/evmts/tevm-ethers) | `@tevm/ethers` — Ethers.js v6 adapter | published npm versions |
 | [`evmts/tevm-examples`](https://github.com/evmts/tevm-examples) (this repo) | Every standalone example application, plus this documentation site | published npm versions |
 
 `tevm-examples` was extracted from the monorepo **with its Git history intact** — `git log` on any app still shows
