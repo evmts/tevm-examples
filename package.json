@@ -23,7 +23,9 @@
 		"release": "changeset publish",
 		"test": "pnpm --filter @tevm/example-bun test && pnpm --filter @tevm/example-esbuild test && pnpm --filter @tevm/example-next test && pnpm --filter @tevm/example-svelte-ethers test && pnpm --filter @tevm/example-vite test",
 		"test:e2e": "pnpm --filter @tevm/example-bun test:e2e && pnpm --filter @tevm/example-esbuild test:e2e && pnpm --filter @tevm/example-next test:e2e && pnpm --filter @tevm/example-svelte-ethers test:e2e && pnpm --filter @tevm/example-vite test:e2e",
-		"typecheck": "pnpm --filter @tevm/examples-docs typecheck && pnpm --filter @tevm/example-bun typecheck && pnpm --filter @tevm/example-esbuild typecheck && pnpm --filter @tevm/example-next typecheck && pnpm --filter @tevm/example-svelte-ethers typecheck && pnpm --filter @tevm/example-vite typecheck"
+		"test:fuzz": "node scripts/fuzz.mjs && pnpm --filter @tevm/example-next exec vitest run src/lib/utils.fuzz.spec.ts && pnpm --filter @tevm/example-vite exec vitest run src/utils/stringify.fuzz.spec.ts",
+		"typecheck": "pnpm --filter @tevm/examples-docs typecheck && pnpm --filter @tevm/example-bun typecheck && pnpm --filter @tevm/example-esbuild typecheck && pnpm --filter @tevm/example-next typecheck && pnpm --filter @tevm/example-svelte-ethers typecheck && pnpm --filter @tevm/example-vite typecheck",
+		"verify:examples": "node scripts/verify-examples.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.4.15",

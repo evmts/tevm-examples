@@ -47,12 +47,16 @@ pnpm docs:preview
 
 ```sh
 pnpm lint
+pnpm verify:examples  # validate every app manifest, published-package policy, README commands, and configs
 pnpm typecheck
 pnpm build
-pnpm test       # unit and fuzz tests
-pnpm test:e2e   # end-to-end smoke test of every built example (run after build)
-pnpm bench      # vitest benchmarks for the next and vite helpers
+pnpm test             # unit and fuzz tests
+pnpm test:fuzz        # 600-trial manifest/config/README fuzzer + next/vite fast-check suites
+pnpm test:e2e         # end-to-end smoke test of every built example (run after build)
+pnpm bench            # vitest benchmarks for the next and vite helpers
 ```
+
+See [`AGENTS.md`](./AGENTS.md) for maintainer invariants, published-package rules, and `jj` workflow conventions.
 
 Every example has an offline `test:e2e` script:
 

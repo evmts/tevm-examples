@@ -84,7 +84,7 @@ See the following sections for the code specific to the libraries, state managem
 
 ### Actions (libraries, state management)
 
-- **Tevm**: [lib/tevm](./src/lib/tevm.ts)
+- **Tevm**: [lib/store/use-provider](./src/lib/store/use-provider.ts)
 - **WhatsABI**: [lib/whatsabi](./src/lib/whatsabi.ts)
 - Providers
   - **constants**: [lib/constants/providers](./src/lib/constants/providers.ts)
