@@ -16,11 +16,11 @@ then forks a chain into an in-memory EVM and reads an ERC20 balance from it.
 pnpm install
 export RPC_URL=https://mainnet.optimism.io
 pnpm --filter @tevm/example-bun dev        # bun --watch readContract.ts
-pnpm --filter @tevm/example-bun test       # vitest
+pnpm --filter @tevm/example-bun test       # Bun ABI and balance-read tests
 pnpm --filter @tevm/example-bun typecheck  # tsc --noEmit
 ```
 
-Without `RPC_URL` the client falls back to `http://localhost:8545`, and the integration test skips itself.
+Without `RPC_URL` the client falls back to `http://localhost:8545`, while the tests use a separate in-memory deployment.
 
 ## Registering the plugin
 
@@ -107,18 +107,8 @@ Three things worth stealing from this file:
 
 ## Testing
 
-The test is an integration test and opts out when no endpoint is configured, rather than failing CI:
-
-```ts [readContract.spec.ts]
-import { expect, test } from 'vitest'
-import { readContract } from './readContract'
-
-// This integration test needs a caller-provided fork endpoint; CI has no RPC credentials.
-const testWithRpc = process.env.RPC_URL ? test : test.skip
-
-testWithRpc(readContract.name, async () => {
-  expect(await readContract()).toBe(BigInt(1))
-})
-```
+The offline test deploys the example contract in a fresh memory client. It calls `readContract` with the deployment
+address and checks that minting changes the caller's balance from zero to one. Setting `RPC_URL` adds a read
+against the configured fork.
 
 See the [Bun example API reference](/reference/bun) for the exported surface.

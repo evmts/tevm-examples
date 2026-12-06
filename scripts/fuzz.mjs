@@ -14,6 +14,7 @@ import { dirname, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
 import {
+	checkTevmRangeConsistency,
 	parseJsonc,
 	validateExampleConfig,
 	validateExampleManifest,
@@ -60,6 +61,7 @@ function createSeededRng(seed) {
 
 function assert(cond, msg) {
 	if (!cond) throw new Error(`FUZZ INVARIANT VIOLATION: ${msg}`)
+	assertions++
 }
 
 function pick(rng, arr) {
@@ -104,8 +106,10 @@ const BAD_CONFIGS = [
 	{ compilerOptions: [] },
 	{ include: 'src/**/*' },
 	{ exclude: 123 },
+	{ include: ['src', null] },
+	{ exclude: [42] },
 ]
-const MALFORMED_JSONC = ['{', '{"a": }', '/* unclosed comment', '}{', '[1, 2,']
+const MALFORMED_JSONC = ['{', '{"a": }', '/* unclosed comment', '{} /* unfinished', '[1/*x*/2]', '[,]', '{,}', '}{', '[1, 2,']
 
 const rng = createSeededRng(SEED)
 const started = performance.now()
@@ -114,7 +118,6 @@ let assertions = 0
 // 0. Real repository must pass baseline verification cleanly
 const repoReport = verifyAllExamples(ROOT)
 assert(repoReport.ok && repoReport.appCount >= 5, `live repo failed verifyAllExamples: ${repoReport.errors.join('; ')}`)
-assertions += 1
 
 for (let t = 0; t < TRIALS; t++) {
 	const dirName = `app-${t % 17}`
@@ -126,7 +129,7 @@ for (let t = 0; t < TRIALS; t++) {
 
 	// 2. Forbidden workspace:* / file: / link: range injection MUST ALWAYS be caught
 	const withWorkspace = structuredClone(base)
-	const depSec = pick(rng, ['dependencies', 'devDependencies', 'peerDependencies'])
+	const depSec = pick(rng, ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'])
 	withWorkspace[depSec] = { ...(withWorkspace[depSec] ?? {}), '@tevm/jsonrpc': pick(rng, FORBIDDEN_RANGES) }
 	const wsErrors = validateExampleManifest(dirName, withWorkspace, known)
 	assert(wsErrors.length > 0 && wsErrors.some((e) => e.includes('forbidden')), `trial ${t}: forbidden link escaped`)
@@ -199,7 +202,23 @@ for (let t = 0; t < TRIALS; t++) {
 	const junkErrs = validateExampleManifest(dirName, junkManifest, known)
 	assert(Array.isArray(junkErrs) && junkErrs.length > 0, `trial ${t}: malformed manifest not rejected`)
 
-	assertions += 11
+	const literal = Array.from({ length: 8 }, () => pick(rng, [',]', ', }', '"', '\\', '/*', '//', '雪'])).join('')
+	const decorated = `{/*comment*/"include":[${JSON.stringify(literal)}, // trailing\r],}`
+	assert(parseJsonc(decorated).include[0] === literal, `trial ${t}: JSONC string changed`)
+
+	const range = `^${t % 13}.${t % 7}.${t}-rc.1+build`
+	base.dependencies['@tevm/contract'] = range
+	assert(validateExampleManifest(dirName, base, known).length === 0, `trial ${t}: rejected ${range}`)
+	base.dependencies['@tevm/contract'] = pick(rng, [range.slice(1), 'latest', '~1.2.3', '^x || file:../pkg', '^01.0.0'])
+	assert(validateExampleManifest(dirName, base, known).length > 0, `trial ${t}: invalid caret range accepted`)
+
+	const peer = makeValidManifest('peer')
+	peer.peerDependencies = { tevm: range }
+	base.optionalDependencies = { tevm: range }
+	const manifests = new Map([[dirName, base], ['peer', peer]])
+	assert(checkTevmRangeConsistency(manifests).length === 0, `trial ${t}: equal declarations rejected`)
+	peer.peerDependencies.tevm = `^0.0.${t}`
+	assert(checkTevmRangeConsistency(manifests).length === 1, `trial ${t}: version drift escaped`)
 }
 
 const elapsedMs = (performance.now() - started).toFixed(1)

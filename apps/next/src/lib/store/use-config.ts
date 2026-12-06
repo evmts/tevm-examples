@@ -108,7 +108,7 @@ export const useConfigStore = create<ConfigStore>()(
     }),
     {
       name: `${TEVM_PREFIX}config`,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => window.localStorage),
       partialize: (state: ConfigStore) => ({
         caller: state.caller,
         skipBalance: state.skipBalance,

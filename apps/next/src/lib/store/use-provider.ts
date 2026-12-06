@@ -166,7 +166,7 @@ export const useProviderStore = create<ProviderStore>()(
     }),
     {
       name: `${TEVM_PREFIX}provider`,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => window.localStorage),
       // We only need to store the chain id and the fork time
       partialize: (state: ProviderStore) => ({
         chainId: state.chain.id,

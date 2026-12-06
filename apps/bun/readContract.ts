@@ -33,6 +33,8 @@ export const client = createMemoryClient({
  * read `balanceOf(0x0…0)` on the zero address using the built-in ERC20 ABI.
  */
 type ReadContractOptions = {
+	/** Memory client used to execute the call. Defaults to the configured fork. */
+	client?: Pick<typeof client, 'readContract'>
 	/** Contract address to read from. Defaults to the zero address. */
 	address?: Address
 	/** Account passed as the `balanceOf` argument. Defaults to the zero address. */
@@ -62,12 +64,13 @@ type ReadContractOptions = {
  * ```
  */
 export const readContract = async ({
+	client: reader = client,
 	address = defaultAddress,
 	account = defaultAccount,
 	abi = ERC20.abi,
 	functionName = 'balanceOf',
 }: ReadContractOptions = {}) => {
-	return client.readContract({
+	return reader.readContract({
 		address,
 		abi,
 		functionName,

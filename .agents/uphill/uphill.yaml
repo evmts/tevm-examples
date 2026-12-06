@@ -1,0 +1,8 @@
+examples:
+  title: Example integration quality
+  description: Production source reviews and published-package consumer checks.
+  run: python3 .agents/uphill/metrics.py
+  source-audit:
+    description: Keep the reviewed source inventory in SAFETY.md current.
+  consumer-contract:
+    description: Every example must satisfy the manifest, configuration, README, and root-script checks.

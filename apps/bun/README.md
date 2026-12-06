@@ -29,4 +29,4 @@ To run the fork RPC tests, set `RPC_URL` in your environment. See [examples.tevm
 
 ## Testing
 
-`pnpm test` runs the vitest suite. `pnpm test:e2e` runs `bun test ./e2e/mint.e2e.ts`, which compiles `ExampleContract.sol` with the Bun plugin, deploys it to an in-memory EVM, and mints a token. It needs Bun but no RPC endpoint. See [Testing](https://examples.tevm.sh/reference/testing) for details.
+`pnpm test` runs the ABI and balance-read tests under Bun. `pnpm test:e2e` runs `bun test ./e2e/mint.e2e.ts`, which compiles `ExampleContract.sol` with the Bun plugin, deploys it to an in-memory EVM, and mints a token. It needs Bun but no RPC endpoint. See [Testing](https://examples.tevm.sh/reference/testing) for details.

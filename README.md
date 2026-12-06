@@ -14,7 +14,7 @@ documentation remains at [tevm.sh](https://tevm.sh).
 
 - Node.js 24 (the exact tested version is in `.nvmrc`)
 - pnpm 9
-- Bun 1.4 for the Bun example's e2e test and interactive runs
+- Bun 1.4 for Solidity-import integration tests and interactive Bun runs
 - Foundry only for the optional `apps/vite` `build:contracts` and deploy scripts
 
 ## Install
@@ -53,7 +53,7 @@ pnpm build
 pnpm test             # unit and fuzz tests
 pnpm test:fuzz        # 600-trial manifest/config/README fuzzer + next/vite fast-check suites
 pnpm test:e2e         # end-to-end smoke test of every built example (run after build)
-pnpm bench            # vitest benchmarks for the next and vite helpers
+pnpm bench            # cold/warm manifest validation and Next/Vite helper benchmarks
 ```
 
 See [`AGENTS.md`](./AGENTS.md) for maintainer invariants, published-package rules, and `jj` workflow conventions.
@@ -70,6 +70,20 @@ Fuzz tests use fast-check with a fixed seed. Set `FUZZ_SEED` and `FUZZ_RUNS` to 
 
 RPC-backed tests run only when their documented environment variable is present. Use `RPC_URL` for the Bun example
 and `RPC_URL_MAINNET` for the esbuild example.
+
+## Verification evidence
+
+| Gate | Reproduce | Cloudflare result |
+| --- | --- | --- |
+| Manifest and smoke models | `cd verify/lean && lake build && node differential.mjs` | 4 named theorems in 2 proof modules. The executable manifest oracle agreed with JavaScript on 160 vectors. |
+| Source-pinned SMT | `python3 verify/smt/run_smt_suite.py && python3 verify/smt/test_pins.py` | 4 Z3 obligations admitted witnesses and excluded counterexamples. The checker validated 8 source spans and rejected a changed HTTP status predicate. |
+| Manifest and config fuzzing | `node scripts/fuzz.mjs --trials 12000` | 12,000 seeded trials exercised caret ranges, conflicting declarations, missing scripts, README commands and JSONC parsing. |
+| Safety audit | `python3 scripts/check-safety-audit.py` | 145 source entries matched [SAFETY.md](./SAFETY.md) with zero drift. A changed source file failed the check. |
+| Manifest benchmarks | `node scripts/bench-validation.mjs` | 101 fresh processes each measured first-call and warmed validation of a 10-manifest corpus. Every diagnostic matched. |
+
+In a Node 26.5.0 Cloudflare run, first-call median/p95/p99/IQR times were
+1,157.961/1,517.400/1,750.060/249.431 µs per corpus. Warmed times were
+85.027/110.492/130.999/15.837 µs. The benchmark prints new measurements on every run.
 
 ## Published-package policy
 

@@ -1,0 +1,23 @@
+; State at a traversal cut point: a range for every previously observed TEVM
+; name. Range values are exact normalized strings, modelled by equality alone.
+(set-logic QF_AUFLIA)
+(declare-sort Name 0)
+(declare-sort Range 0)
+(declare-const seen (Array Name Bool))
+(declare-const first (Array Name Range))
+(declare-const current Name)
+(declare-const rangeNow Range)
+(declare-const earlier Name)
+(declare-const rangeEarlier Range)
+(assert (select seen earlier))
+(assert (= rangeEarlier (select first earlier)))
+(define-fun conflict () Bool (and (select seen current)
+                                   (distinct (select first current) rangeNow)))
+(define-fun nextFirst () (Array Name Range)
+  (ite (select seen current) first (store first current rangeNow)))
+(assert (not conflict))
+(check-sat)
+; A successful step preserves all earlier observations and agrees with this one.
+(assert (or (distinct (select nextFirst earlier) rangeEarlier)
+            (distinct (select nextFirst current) rangeNow)))
+(check-sat)

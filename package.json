@@ -13,7 +13,7 @@
 		"provenance": true
 	},
 	"scripts": {
-		"bench": "pnpm --filter @tevm/example-next bench && pnpm --filter @tevm/example-vite bench",
+		"bench": "node scripts/bench-validation.mjs && pnpm --filter @tevm/example-next bench && pnpm --filter @tevm/example-vite bench",
 		"build": "pnpm --filter @tevm/example-bun build && pnpm --filter @tevm/example-esbuild build && pnpm --filter @tevm/example-next build && pnpm --filter @tevm/example-svelte-ethers build && pnpm --filter @tevm/example-vite build",
 		"changeset": "changeset",
 		"docs:build": "pnpm --filter @tevm/examples-docs build",

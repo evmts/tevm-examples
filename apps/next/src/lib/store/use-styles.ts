@@ -22,7 +22,7 @@ export const useStylesStore = create(
     }),
     {
       name: 'shadcn-styles',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => window.localStorage),
     },
   ),
 );

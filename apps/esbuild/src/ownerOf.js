@@ -26,6 +26,7 @@ export const publicClient = createPublicClient({
  * so renaming the function in `ExampleContract.sol` breaks this call at build time.
  *
  * @param {bigint} [tokenId] - Token id to look up. Defaults to `1n`.
+ * @param {{ client?: typeof publicClient, address?: `0x${string}` }} [options] - Client and deployment to read.
  * @returns {Promise<`0x${string}`>} The owner address.
  * @throws If `RPC_URL_MAINNET` points at an unreachable endpoint, or if the token does
  *   not exist — ERC721 `ownerOf` reverts and viem throws a `ContractFunctionExecutionError`.
@@ -37,9 +38,9 @@ export const publicClient = createPublicClient({
  * console.log(await ownerOf(BigInt(420))) // owner of token 420
  * ```
  */
-export const ownerOf = (tokenId = BigInt(1)) => {
-	return publicClient.readContract({
+export const ownerOf = (tokenId = BigInt(1), { client = publicClient, address = addresses[1] } = {}) => {
+	return client.readContract({
 		...ExampleContract.read.ownerOf(tokenId),
-		address: addresses[1],
+		address,
 	})
 }

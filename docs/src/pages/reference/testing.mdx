@@ -10,9 +10,9 @@ to `main`, and none of them needs an RPC endpoint.
 
 ```bash
 pnpm build      # e2e tests run against build output
-pnpm test       # vitest unit and fuzz tests
+pnpm test       # Bun and Vitest suites
 pnpm test:e2e   # end-to-end smoke tests
-pnpm bench      # vitest benchmarks
+pnpm bench      # validator and Vitest benchmarks
 ```
 
 ## End-to-end tests
@@ -65,17 +65,17 @@ empty item, and `BigInt('')` is `0n`. The parser now splits on runs of separator
 
 ## Benchmarks
 
-`pnpm bench` runs `vitest bench --run` in `apps/next` and `apps/vite`. CI runs it to keep the benchmarks compiling;
-it does not compare timings.
+`pnpm bench` runs `vitest bench --run` in `apps/next` and `apps/vite`, plus a cold and warm manifest-validation benchmark that checks every diagnostic before reporting timings.
 
 | Benchmark | File |
 | --- | --- |
+| Manifest validation over real manifests and copies missing the E2E script | `scripts/bench-validation.mjs` |
 | `formatInputValue` on a `uint256`, a 256-item `uint256[]`, and an address | `apps/next/src/lib/utils.bench.ts` |
 | `stringify` on a receipt with 64 bigint logs, against a `JSON.stringify` baseline | `apps/vite/src/utils/stringify.bench.ts` |
 
 ## RPC-backed tests
 
-Two vitest tests read real mainnet state and are skipped unless their variable is set:
+Bun and esbuild run local EVM integration tests offline. Setting an endpoint also enables the corresponding live read:
 
 | App | Variable |
 | --- | --- |

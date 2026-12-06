@@ -18,6 +18,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const REQUIRED_APP_SCRIPTS = ['build', 'dev', 'test', 'test:e2e', 'typecheck']
+const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
 const PNPM_BUILTINS = new Set([
 	'install',
 	'i',
@@ -53,6 +54,8 @@ export function parseJsonc(raw) {
 	let out = ''
 	let inString = false
 	let escaped = false
+	let pendingComma = -1
+	let lastToken = ''
 	for (let i = 0; i < raw.length; i++) {
 		const ch = raw[i]
 		const next = raw[i + 1]
@@ -68,25 +71,46 @@ export function parseJsonc(raw) {
 			continue
 		}
 		if (ch === '"') {
+			pendingComma = -1
+			lastToken = ch
 			inString = true
 			out += ch
 			continue
 		}
 		if (ch === '/' && next === '/') {
-			while (i < raw.length && raw[i] !== '\n') i++
+			while (i < raw.length && !['\n', '\r'].includes(raw[i])) i++
 			out += '\n'
 			continue
 		}
 		if (ch === '/' && next === '*') {
 			i += 2
 			while (i < raw.length && !(raw[i] === '*' && raw[i + 1] === '/')) i++
+			if (i >= raw.length) throw new SyntaxError('Unterminated block comment')
 			i++
+			out += ' '
 			continue
+		}
+		if (!/[ \t\r\n]/.test(ch)) {
+			if ((ch === '}' || ch === ']') && pendingComma !== -1) {
+				out = out.slice(0, pendingComma)
+			}
+			pendingComma = ch === ',' && !['', '{', '[', ','].includes(lastToken) ? out.length : -1
+			lastToken = ch
 		}
 		out += ch
 	}
-	const withoutTrailingCommas = out.replace(/,\s*([}\]])/g, '$1')
-	return JSON.parse(withoutTrailingCommas)
+	return JSON.parse(out)
+}
+
+// Single caret comparator with a numeric release and optional SemVer identifiers.
+const numeric = '(?:0|[1-9][0-9]*)'
+const prerelease = `(?:${numeric}|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)`
+const caretRange = new RegExp(
+	`^\\^${numeric}(?:\\.${numeric}(?:\\.${numeric}(?:-${prerelease}(?:\\.${prerelease})*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?)?)?$`,
+)
+
+export function isPublishedTevmRange(range) {
+	return typeof range === 'string' && caretRange.test(range.trim())
 }
 
 /**
@@ -125,7 +149,7 @@ export function validateExampleManifest(appDirName, pkg, knownAppNames = new Set
 	}
 
 	// Published-package policy: NO workspace:* links and NO cross-app example dependencies
-	const depSections = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+	const depSections = DEPENDENCY_SECTIONS
 	let hasTevmDependency = false
 	for (const section of depSections) {
 		const deps = pkg[section]
@@ -133,17 +157,20 @@ export function validateExampleManifest(appDirName, pkg, knownAppNames = new Set
 		for (const [depName, range] of Object.entries(deps)) {
 			if (depName === 'tevm' || depName.startsWith('@tevm/')) {
 				hasTevmDependency = true
+				if (!isPublishedTevmRange(range)) {
+					errors.push(`apps/${appDirName}/package.json: ${section}.${depName} must use a published caret range`)
+				}
 			}
 			if (typeof range !== 'string' || range.trim().length === 0) {
 				errors.push(`apps/${appDirName}/package.json: ${section}.${depName} has empty/non-string version range`)
 				continue
 			}
-			if (range.startsWith('workspace:')) {
+			if (range.trim().startsWith('workspace:')) {
 				errors.push(
 					`apps/${appDirName}/package.json: ${section}.${depName} uses forbidden "${range}" link (examples must use published npm ranges)`,
 				)
 			}
-			if (range.startsWith('file:') || range.startsWith('link:')) {
+			if (range.trim().startsWith('file:') || range.trim().startsWith('link:')) {
 				errors.push(`apps/${appDirName}/package.json: ${section}.${depName} uses forbidden local link "${range}"`)
 			}
 			if (knownAppNames.has(depName) || depName.startsWith('@tevm/example-')) {
@@ -157,6 +184,27 @@ export function validateExampleManifest(appDirName, pkg, knownAppNames = new Set
 		errors.push(`apps/${appDirName}/package.json: must depend on at least one tevm / @tevm/* package`)
 	}
 
+	return errors
+}
+
+/** Compare declarations of the same published package across all example consumers. */
+export function checkTevmRangeConsistency(manifests) {
+	const first = new Map()
+	const errors = []
+	for (const [dir, pkg] of manifests) {
+		for (const section of DEPENDENCY_SECTIONS) {
+			for (const [name, raw] of Object.entries(pkg?.[section] ?? {})) {
+				if ((name !== 'tevm' && !name.startsWith('@tevm/')) || !isPublishedTevmRange(raw)) continue
+				const range = raw.trim()
+				const prior = first.get(name)
+				if (!prior) {
+					first.set(name, { range, dir, section })
+				} else if (range !== prior.range) {
+					errors.push(`apps/${dir}/package.json: ${section}.${name} uses ${range}, expected ${prior.range} from apps/${prior.dir}/${prior.section}`)
+				}
+			}
+		}
+	}
 	return errors
 }
 
@@ -224,10 +272,10 @@ export function validateExampleConfig(appDirName, configFileName, parsedConfig) 
 			errors.push(`apps/${appDirName}/${configFileName}: compilerOptions must be an object`)
 		}
 	}
-	if (parsedConfig.include !== undefined && !Array.isArray(parsedConfig.include)) {
+	if (parsedConfig.include !== undefined && (!Array.isArray(parsedConfig.include) || parsedConfig.include.some((path) => typeof path !== 'string'))) {
 		errors.push(`apps/${appDirName}/${configFileName}: include must be a string array`)
 	}
-	if (parsedConfig.exclude !== undefined && !Array.isArray(parsedConfig.exclude)) {
+	if (parsedConfig.exclude !== undefined && (!Array.isArray(parsedConfig.exclude) || parsedConfig.exclude.some((path) => typeof path !== 'string'))) {
 		errors.push(`apps/${appDirName}/${configFileName}: exclude must be a string array`)
 	}
 	return errors
@@ -261,14 +309,19 @@ export function verifyAllExamples(rootDir) {
 		}
 		const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
 		manifests.set(appDir, pkg)
-		if (typeof pkg.name === 'string') knownNames.add(pkg.name)
+		if (typeof pkg?.name === 'string') knownNames.add(pkg.name)
 	}
 
+	errors.push(...checkTevmRangeConsistency(manifests))
 	const summary = []
 	for (const appDir of appDirs) {
 		const appPath = resolve(appsDir, appDir)
 		const pkg = manifests.get(appDir)
-		if (!pkg) continue
+		if (!manifests.has(appDir)) continue
+		if (!pkg || typeof pkg !== 'object' || Array.isArray(pkg)) {
+			errors.push(...validateExampleManifest(appDir, pkg, knownNames))
+			continue
+		}
 
 		errors.push(...validateExampleManifest(appDir, pkg, knownNames))
 

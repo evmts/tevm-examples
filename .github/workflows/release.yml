@@ -33,6 +33,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.1
+
       # npm trusted publishing needs npm >= 11.5.1. npm 12 requires Node >= 24.15,
       # newer than the Node pinned in .nvmrc, so stay on the npm 11 line.
       - run: npm install --global npm@^11.5.1

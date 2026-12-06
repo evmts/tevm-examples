@@ -16,7 +16,7 @@
 	"scripts": {
 		"build": "NODE_ENV=production node ./build.js",
 		"dev": "pnpm run build && node ./dist/index.js",
-		"test": "vitest run",
+		"test": "bun test ./src/ownerOf.spec.js",
 		"typecheck": "tsc --noEmit",
 		"test:e2e": "node e2e/bundle.e2e.mjs"
 	},
@@ -39,6 +39,7 @@
 		"isomorphic-fetch": "^3.0.0",
 		"live-server": "^1.2.2",
 		"solc": "0.8.35",
+		"tevm": "^1.0.0-next.149",
 		"tsx": "^4.22.2",
 		"typescript": "^6.0.3",
 		"vitest": "^4.1.6"

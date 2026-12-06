@@ -1,0 +1,5 @@
+examples:
+  source-audit:
+    workspace: { baseline: pass }
+  consumer-contract:
+    workspace: { baseline: pass }

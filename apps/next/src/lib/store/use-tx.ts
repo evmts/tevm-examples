@@ -140,7 +140,7 @@ export const useTxStore = create<TxStore>()(
     }),
     {
       name: `${TEVM_PREFIX}txs`,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => window.localStorage),
       // We only keep the tx history
       partialize: (state: TxStore) => ({
         // Replace any bigint with a string for serialization

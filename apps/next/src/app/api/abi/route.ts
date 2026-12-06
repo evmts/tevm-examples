@@ -1,6 +1,6 @@
 import { autoload, loaders } from '@shazow/whatsabi';
 
-import { CHAINS } from '@/lib/constants/providers';
+import { CHAINS } from '../../../lib/constants/providers';
 
 const { EtherscanV1ABILoader, MultiABILoader, SourcifyABILoader } = loaders;
 
@@ -20,42 +20,25 @@ const explorerApiKeys: Record<number, string | undefined> = {
  * and if that fails, it will fall back to the Etherscan api.
  */
 export async function POST(req: Request) {
-  const { chainId, contractAddress, apiUrl } = await req.json();
-
-  // Retrieve the appropriate provider (we know it exists since the chainId comes from a provider itself)
-  // This is necessary since we can't pass the full object (that includes functions) to the api route...
-  const provider = CHAINS.find((chain) => chain.id === chainId)?.custom
-    .provider;
-
-  // Get the explorer api key from the environment (if it is set + exists for this chain)
-  const explorerApiKey = explorerApiKeys[chainId] || '';
-
-  // We can't use the default ABI loader as it doesn't specify the chain id to the loaders
-  const loaders = [
-    new SourcifyABILoader({ chainId }),
-    new EtherscanV1ABILoader({
-      baseURL: apiUrl,
-      // If the key is there, there is an Etherscan-compatible explorer
-      // Whether an api key was fed to the environment or not (default ''), it will
-      // still work, in the worst case with a rate limit
-      apiKey: explorerApiKey,
-    }),
-  ];
-
-  if (!provider) {
-    throw new Error('no provider found');
+  const body = await req.json().catch(() => null);
+  const chain = CHAINS.find((entry) => entry.id === body?.chainId);
+  if (!chain || typeof body?.contractAddress !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(body.contractAddress)) {
+    return Response.json({ error: 'Invalid chain or contract address' }, { status: 400 });
   }
 
-  try {
-    const res = await autoload(contractAddress, {
-      provider,
-      // If there is no Etherscan-like api, we can't use the EtherscanABILoader
-      abiLoader: apiUrl ? new MultiABILoader(loaders) : loaders[1],
-    });
+  const sourcify = new SourcifyABILoader({ chainId: chain.id });
+  const apiUrl = chain.blockExplorers?.default.apiUrl;
+  const abiLoader = apiUrl
+    ? new MultiABILoader([
+        sourcify,
+        new EtherscanV1ABILoader({ baseURL: apiUrl, apiKey: explorerApiKeys[chain.id] ?? '' }),
+      ])
+    : sourcify;
 
+  try {
+    const res = await autoload(body.contractAddress, { provider: chain.custom.provider, abiLoader });
     return Response.json({ success: true, data: res.abi });
-  } catch (err) {
-    console.log(err);
-    return Response.json({ error: 'Failed to fetch abi' });
+  } catch {
+    return Response.json({ error: 'Failed to fetch abi' }, { status: 502 });
   }
 }

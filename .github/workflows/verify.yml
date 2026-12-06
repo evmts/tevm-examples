@@ -1,0 +1,33 @@
+name: Formal verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install elan
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check Lean proof sources and build
+        working-directory: verify/lean
+        run: |
+          if grep -REnw --include='*.lean' --exclude-dir=.lake 'sorry|admit|axiom|native_decide|unsafe' .; then exit 1; fi
+          lake build
+      - run: node verify/lean/differential.mjs
+      - run: sudo apt-get update -qq && sudo apt-get install -y z3
+      - run: python3 verify/smt/run_smt_suite.py
+      - run: python3 verify/smt/test_pins.py
+      - run: python3 scripts/check-safety-audit.py

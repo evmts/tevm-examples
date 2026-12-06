@@ -1,0 +1,12 @@
+name = "ExampleChecks"
+defaultTargets = ["ExampleChecks", "manifestOracle"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "ExampleChecks"
+
+[[lean_exe]]
+name = "manifestOracle"
+root = "Oracle"

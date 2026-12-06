@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "score": 100,
+  "categories": [
+    {
+      "name": "examples",
+      "title": "Example integration quality",
+      "subject": null,
+      "description": "Production source reviews and published-package consumer checks.",
+      "score": 100,
+      "rounds": 1,
+      "metrics": [
+        {
+          "name": "source-audit",
+          "title": "Source audit",
+          "description": "Keep the reviewed source inventory in SAFETY.md current.",
+          "kind": "check",
+          "unit": null,
+          "value": 1,
+          "item": null,
+          "score": 100,
+          "target": null,
+          "default": null,
+          "note": null,
+          "better": "lower",
+          "weight": 1,
+          "rollup": null,
+          "items": [
+            {
+              "name": "workspace",
+              "value": true,
+              "target": null,
+              "note": null
+            }
+          ]
+        },
+        {
+          "name": "consumer-contract",
+          "title": "Consumer contract",
+          "description": "Every example must satisfy the manifest, configuration, README, and root-script checks.",
+          "kind": "check",
+          "unit": null,
+          "value": 1,
+          "item": null,
+          "score": 100,
+          "target": null,
+          "default": null,
+          "note": null,
+          "better": "lower",
+          "weight": 1,
+          "rollup": null,
+          "items": [
+            {
+              "name": "workspace",
+              "value": true,
+              "target": null,
+              "note": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "opportunities": [],
+  "changes": [],
+  "comparison": null
+}

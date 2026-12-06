@@ -35,9 +35,6 @@ type FetchAbi = (
  * @see https://github.com/shazow/whatsabi
  */
 export const fetchAbi: FetchAbi = async (contractAddress, chain) => {
-  // Get the default api url for the chain (if it exists)
-  const apiUrl = chain.blockExplorers?.default.apiUrl;
-
   const response = await fetch('/api/abi', {
     headers: {
       'Content-Type': 'application/json',
@@ -46,7 +43,6 @@ export const fetchAbi: FetchAbi = async (contractAddress, chain) => {
     body: JSON.stringify({
       chainId: chain.id,
       contractAddress,
-      apiUrl,
     }),
   });
 
