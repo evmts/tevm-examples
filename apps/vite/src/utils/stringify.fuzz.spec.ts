@@ -32,8 +32,8 @@ const jsonWithBigints = fc.letrec((tie) => ({
 })).value
 
 describe(`${stringify.name} (fuzz)`, () => {
-	it('never throws on bigints and encodes them as decimal strings', () => {
-		fc.assert(
+	it('never throws on bigints and encodes them as decimal strings', async () => {
+		await fc.assert(
 			fc.property(jsonWithBigints, (value) => {
 				expect(JSON.parse(stringify(value))).toEqual(expected(value))
 			}),
@@ -41,8 +41,8 @@ describe(`${stringify.name} (fuzz)`, () => {
 		)
 	})
 
-	it('matches JSON.stringify for bigint-free values, including indentation', () => {
-		fc.assert(
+	it('matches JSON.stringify for bigint-free values, including indentation', async () => {
+		await fc.assert(
 			fc.property(fc.jsonValue(), fc.integer({ min: 0, max: 4 }), (value, space) => {
 				expect(stringify(value, null, space)).toBe(JSON.stringify(value, null, space))
 			}),
