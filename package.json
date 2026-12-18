@@ -4,9 +4,9 @@
 	"private": true,
 	"description": "Standalone Tevm example applications and published-package integration smoke tests",
 	"license": "MIT",
-	"packageManager": "pnpm@9.15.9",
+	"packageManager": "pnpm@12.30.1",
 	"engines": {
-		"node": "^24.0.0"
+		"node": "^26.15.1"
 	},
 	"publishConfig": {
 		"access": "public",
@@ -28,18 +28,18 @@
 		"verify:examples": "node scripts/verify-examples.mjs"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.4.15",
-		"@changesets/changelog-github": "^0.7.0",
-		"@changesets/cli": "^2.31.0",
+		"@biomejs/biome": "^2.6.11",
+		"@changesets/changelog-github": "^2.0.1",
+		"@changesets/cli": "^3.2.0",
 		"@tevm/tsconfig": "^1.0.0-next.142",
-		"@types/react": "^19.2.17",
-		"@types/react-dom": "^19.2.3",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
 		"@wagmi/connectors": "5.1.10",
-		"abitype": "^1.2.4",
+		"abitype": "^1.3.0",
 		"rollup": "^4.62.3",
-		"solc": "0.8.35",
+		"solc": "0.8.39",
 		"typescript": "^6.0.3",
-		"vitest": "^4.1.6",
-		"ws": "^8.18.3"
+		"vitest": "^4.1.12",
+		"ws": "^8.23.4"
 	}
 }

@@ -15,7 +15,7 @@ These rules are enforced by CI or by review. Follow them when adding an app or c
 - **`tevm` is a peer dependency.** Apps that import the node declare `"tevm": "^1.0.0-next.149"` in `peerDependencies` and
   install a concrete version in `devDependencies` for local validation.
 - **No internal links.** Apps do not depend on each other.
-- **pnpm 9.15.9**, pinned by `packageManager` and enabled via `corepack enable`. Installing with another major
+- **pnpm 12.30.1**, pinned by `packageManager` and enabled via `npm install --global pnpm@12.30.1`. Installing with another major
   produces a lockfile diff CI rejects.
 
 ## Every app must have

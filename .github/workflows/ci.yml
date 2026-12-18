@@ -18,7 +18,7 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 9.15.9
+          version: 12.30.1
           run_install: false
 
       - uses: actions/setup-node@v7
@@ -30,7 +30,7 @@ jobs:
       # compile Solidity imports with @tevm/bun-plugin.
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.1
+          bun-version: 1.4.5
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint

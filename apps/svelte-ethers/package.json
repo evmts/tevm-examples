@@ -21,10 +21,10 @@
 		"test:e2e": "node ../../scripts/smoke-http.mjs --marker \"SvelteKit + ethers\" --marker \"totalSupply():\" -- pnpm exec vite preview --host 127.0.0.1 --port {port} --strictPort"
 	},
 	"dependencies": {
-		"@tevm/contract": "^1.0.0-next.149",
+		"@tevm/contract": "^1.0.0",
 		"@tevm/ethers": "^1.0.0-next.148",
-		"ethers": "^6.16.0",
-		"viem": "~2.37.13"
+		"ethers": "^6.17.0",
+		"viem": "2.46.0"
 	},
 	"peerDependencies": {
 		"tevm": "^1.0.0-next.149"
@@ -33,17 +33,17 @@
 		"@openzeppelin/contracts": "^5.6.1",
 		"@sveltejs/adapter-auto": "^7.0.1",
 		"@sveltejs/kit": "^2.60.1",
-		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tevm/ts-plugin": "^1.0.0-next.148",
 		"@tevm/vite-plugin": "^1.0.0-next.148",
 		"rollup": "^4.62.3",
-		"solc": "0.8.35",
-		"svelte": "^5.55.8",
-		"svelte-check": "^4.4.8",
+		"solc": "0.8.39",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
 		"tevm": "^1.0.0-next.149",
 		"typescript": "^6.0.3",
-		"vite": "^8.0.13",
-		"vitest": "^4.1.6"
+		"vite": "^8.4.4",
+		"vitest": "^4.1.12"
 	},
 	"publishConfig": {
 		"access": "public",

@@ -20,10 +20,10 @@
     "test:e2e": "bun test ./e2e/mint.e2e.ts"
   },
   "dependencies": {
-    "@tevm/contract": "^1.0.0-next.149",
+    "@tevm/contract": "^1.0.0",
     "@tevm/jsonrpc": "^1.0.0-next.148",
-    "bun-types": "^1.3.14",
-    "viem": "~2.37.13"
+    "bun-types": "^1.4.5",
+    "viem": "2.46.0"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "^5.6.1",
@@ -31,11 +31,11 @@
     "@tevm/esbuild-plugin": "^1.0.0-next.148",
     "@tevm/ts-plugin": "^1.0.0-next.148",
     "@types/live-server": "^1.2.3",
-    "@types/node": "^25.9.0",
-    "solc": "0.8.35",
+    "@types/node": "^26.6.12",
+    "solc": "0.8.39",
     "tevm": "^1.0.0-next.149",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.6"
+    "vitest": "^4.1.12"
   },
   "peerDependencies": {
     "tevm": "^1.0.0-next.149"

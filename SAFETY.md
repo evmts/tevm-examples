@@ -240,7 +240,7 @@ The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX
 | `apps/svelte-ethers/src/app.html` | `cf9def75676380e8251c480f5bf1fd3a2ac91b1ff42b264477881a88943c7200` |
 | `apps/vite/index.html` | `e484a6e14402bdfd588c3984d06ce1d2a921812f9db6b8afe14614118edb33ba` |
 | `docs/src/pages/ecosystem/repo-map.mdx` | `3eb7ce3ad9ad50287d15d199be78280dcd042ba95d2269812d439a25f26d74fd` |
-| `docs/src/pages/getting-started.mdx` | `60a7cfbc46bdf4c4fb39bdccd62bbdc0c8c7bb50bb56667cadd3e8ab0b5c8970` |
+| `docs/src/pages/getting-started.mdx` | `708e2555df8e5972f1bd59f293dc9d6bbb3d2560c9e0bc609beeca305c1ad1ee` |
 | `docs/src/pages/guides/bun.mdx` | `8021c88708877e76d610bb076bd297d409243ac582e1e80d17f22bdc477ad514` |
 | `docs/src/pages/guides/esbuild.mdx` | `e5ea30a42a1db51f2f11e98c21d45ee5956c1c41ab16ef12d203989034b90c88` |
 | `docs/src/pages/guides/next.mdx` | `7b417f598fad9850c00594bdd5b5ba7199fed2f080824f975459abad9b374258` |
@@ -249,7 +249,7 @@ The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX
 | `docs/src/pages/guides/vite.mdx` | `588c4499aaca823de1b7d4d420a470fea6e27466e4d1e5f0d961b3ca326b1037` |
 | `docs/src/pages/index.mdx` | `fd02172cbf48c047dd06595a0a4a026906887ec38ace2f85fba4968f72a89996` |
 | `docs/src/pages/reference/bun.mdx` | `e00aec2c01c72dfcb613c906be09d79af2c673969e22c22b341c3db4e9fb5faf` |
-| `docs/src/pages/reference/conventions.mdx` | `5504d914976bac6b4ef6fa2bcc30f38eeba3adb57249819a425d606dcca28ce5` |
+| `docs/src/pages/reference/conventions.mdx` | `864cd1d8f2e12e13863b28429a3ed0326d5eeec386c83be02dbeef64c7395fb5` |
 | `docs/src/pages/reference/esbuild.mdx` | `4cd842c8d17a8cef5e4131e875deebe6e5f6c494645e4b9d2b009a764ca63830` |
 | `docs/src/pages/reference/overview.mdx` | `97d610fa0a05afbf55162543f3305a44765008065617ad1f3f1334c202683c1b` |
 | `docs/src/pages/reference/testing.mdx` | `98cf80a8d10e4cbe89cd4b684345a2e67e14e1a556cccf669dc3ca901a55223c` |

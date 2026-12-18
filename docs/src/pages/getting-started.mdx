@@ -9,8 +9,8 @@ description: Clone, install, and run the Tevm example workspace
 
 | Tool | Version | Needed for |
 | --- | --- | --- |
-| Node.js | `^24.0.0` (see [`.nvmrc`](https://github.com/evmts/tevm-examples/blob/main/.nvmrc)) | everything |
-| pnpm | `9.15.9` (pinned via `packageManager`) | everything |
+| Node.js | `26.15.1` (see [`.nvmrc`](https://github.com/evmts/tevm-examples/blob/main/.nvmrc)) | everything |
+| pnpm | `12.30.1` (pinned via `packageManager`) | everything |
 | Bun | `1.4` | `apps/bun` e2e test and interactive runs |
 | Foundry | any | optional: `apps/vite` `build:contracts` and deploy scripts |
 
@@ -19,11 +19,11 @@ description: Clone, install, and run the Tevm example workspace
 ```bash
 git clone https://github.com/evmts/tevm-examples.git
 cd tevm-examples
-corepack enable
+npm install --global pnpm@12.30.1
 pnpm install
 ```
 
-`corepack enable` is what makes `pnpm` resolve to the pinned `pnpm@9.15.9`. Installing with a different major will
+`npm install --global pnpm@12.30.1` is what makes `pnpm` resolve to the pinned `pnpm@12.30.1`. Installing with a different major will
 produce a lockfile diff that CI rejects.
 
 ## Run the whole workspace
