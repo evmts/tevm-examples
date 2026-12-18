@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useConfigStore } from '@/lib/store/use-config';
 import { useProviderStore } from '@/lib/store/use-provider';
 import { Badge } from '@/components/ui/badge';
@@ -20,10 +21,10 @@ const AccountState = () => {
   // Whether the client is initializing
   const initializing = useProviderStore((state) => state.initializing);
 
-  const { account, fetchingAccount } = useConfigStore((state) => ({
+  const { account, fetchingAccount } = useConfigStore(useShallow((state) => ({
     account: state.account,
     fetchingAccount: state.fetchingAccount,
-  }));
+  })));
 
   const loading = initializing || fetchingAccount;
 

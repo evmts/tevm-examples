@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useMemo, useState } from 'react';
 import { useMedia } from 'react-use';
 import { toast } from 'sonner';
@@ -32,17 +33,17 @@ const ArbitraryCall = () => {
   const [calling, setCalling] = useState<boolean>(false);
 
   // Expand from tablet breakpoint
-  const isTablet = useMedia('(min-width: 640px)'); // sm
+  const isTablet = useMedia('(min-width: 640px)', false); // sm
 
   // The current chain and client (Tevm), and their initialization status
-  const { chain, client, initializing } = useProviderStore((state) => ({
+  const { chain, client, initializing } = useProviderStore(useShallow((state) => ({
     chain: state.chain,
     client: state.client,
     initializing: state.initializing,
-  }));
+  })));
 
   const { account, caller, skipBalance, updateAccount } = useConfigStore(
-    (state) => ({
+    useShallow((state) => ({
       // Get the current account that is targeted by the call
       account: state.account,
       // Get the current address to impersonate as the caller
@@ -51,14 +52,14 @@ const ArbitraryCall = () => {
       skipBalance: state.skipBalance,
       // Update the account after a call
       updateAccount: state.updateAccount,
-    }),
+    })),
   );
 
   // Save a tx in the history and set the current processing state
-  const { setProcessing } = useTxStore((state) => ({
+  const { setProcessing } = useTxStore(useShallow((state) => ({
     saveTx: state.saveTx,
     setProcessing: state.setProcessing,
-  }));
+  })));
 
   // Whether each argument is valid
   const isValid = useMemo(() => {

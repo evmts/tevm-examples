@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import {
   Fragment,
   useCallback,
@@ -65,21 +66,21 @@ const InterfaceTable: FC<InterfaceTableProps> = ({ data, loading }) => {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   // Expand the table from tablet
-  const isTablet = useMedia('(min-width: 640px)'); // sm
+  const isTablet = useMedia('(min-width: 640px)', false); // sm
 
   // The current blockchain data for the call
-  const { chain, client } = useProviderStore((state) => ({
+  const { chain, client } = useProviderStore(useShallow((state) => ({
     chain: state.chain,
     client: state.client,
-  }));
+  })));
   const { account, caller, abi, skipBalance, updateAccount } = useConfigStore(
-    (state) => ({
+    useShallow((state) => ({
       account: state.account,
       caller: state.caller,
       abi: state.abi,
       skipBalance: state.skipBalance,
       updateAccount: state.updateAccount,
-    }),
+    })),
   );
 
   // Manage transactions and inputs
@@ -90,14 +91,14 @@ const InterfaceTable: FC<InterfaceTableProps> = ({ data, loading }) => {
     initializeInputs,
     setProcessing,
     saveTx,
-  } = useTxStore((state) => ({
+  } = useTxStore(useShallow((state) => ({
     inputValues: state.inputValues,
     processing: state.processing,
     updateInputValue: state.updateInputValue,
     initializeInputs: state.initializeInputs,
     setProcessing: state.setProcessing,
     saveTx: state.saveTx,
-  }));
+  })));
 
   /* ------------------------------- REFERENCES ------------------------------- */
   // Ref to track the currently focused input's identifier

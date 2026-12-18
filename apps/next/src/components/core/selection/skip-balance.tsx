@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useConfigStore } from '@/lib/store/use-config';
 import { Toggle } from '@/components/ui/toggle';
 import { Icons } from '@/components/common/icons';
@@ -11,10 +12,10 @@ import TooltipResponsive from '@/components/common/tooltip-responsive';
  */
 const SkipBalanceCheck = () => {
   /* ---------------------------------- STATE --------------------------------- */
-  const { skipBalance, setSkipBalance } = useConfigStore((state) => ({
+  const { skipBalance, setSkipBalance } = useConfigStore(useShallow((state) => ({
     skipBalance: state.skipBalance,
     setSkipBalance: state.setSkipBalance,
-  }));
+  })));
 
   /* --------------------------------- RENDER --------------------------------- */
   return (

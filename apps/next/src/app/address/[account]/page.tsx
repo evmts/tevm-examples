@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { use, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { isAddress, type Address } from 'tevm/utils';
@@ -27,16 +28,16 @@ export default function AccountPage({
   const { account: routeAccount } = use(params);
 
   // The chain and corresponding client
-  const { chain, client } = useProviderStore((state) => ({
+  const { chain, client } = useProviderStore(useShallow((state) => ({
     chain: state.chain,
     client: state.client,
-  }));
+  })));
 
   // The current account and the function to update it
-  const { account, updateAccount } = useConfigStore((state) => ({
+  const { account, updateAccount } = useConfigStore(useShallow((state) => ({
     account: state.account,
     updateAccount: state.updateAccount,
-  }));
+  })));
 
   // Update the account if the address in the URL changes (on search, reload, or navigation)
   useEffect(() => {

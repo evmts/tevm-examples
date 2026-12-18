@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useMemo } from 'react';
 
 import { useProviderStore } from '@/lib/store/use-provider';
@@ -13,14 +14,14 @@ const TxHistory = () => {
   // The current chain
   const chain = useProviderStore((state) => state.chain);
 
-  const { globalTxHistory, processing, isHydrated } = useTxStore((state) => ({
+  const { globalTxHistory, processing, isHydrated } = useTxStore(useShallow((state) => ({
     // The global tx history for all chains
     globalTxHistory: state.txHistory,
     // The current transaction being processed
     processing: state.processing,
     // Whether the local storage is rehydrated
     isHydrated: state.isHydrated,
-  }));
+  })));
 
   // Remember the tx history for the current chain
   const txHistory = useMemo(

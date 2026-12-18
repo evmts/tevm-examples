@@ -52,7 +52,7 @@ const ComboBoxResponsive: FC<ComboBoxResponsiveProps> = (props) => {
   const { label, className, selected, disabled, header, setSelected } = props;
   const [open, setOpen] = useState<boolean>(false);
 
-  const isDesktop = useMedia('(min-width: 768px)'); // md
+  const isDesktop = useMedia('(min-width: 768px)', false); // md
 
   /* --------------------------------- DESKTOP -------------------------------- */
   if (isDesktop) {

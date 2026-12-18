@@ -83,7 +83,7 @@ const TxHistoryTable: FC<TxHistoryTableProps> = ({ data, loading }) => {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   // Display table layout from large desktop
-  const isLargeDesktop = useMedia('(min-width: 1024px)'); // lg
+  const isLargeDesktop = useMedia('(min-width: 1024px)', false); // lg
 
   /* --------------------------------- COLUMNS -------------------------------- */
   // Id, type, function/selector (if relevant), timestamp, status

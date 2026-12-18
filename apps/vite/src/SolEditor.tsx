@@ -8,20 +8,25 @@ import { v4 as uuidv4 } from 'uuid'
 import type { MessageResult } from './SolcWorker'
 
 const solcWorkerCompile = (worker: Worker, code: string) => {
-	console.log('compiling...', code)
 	const id = uuidv4()
-	return new Promise((resolve, reject) => {
-		worker.onmessage = (e) => {
-			console.log('onmessage', e.data)
-			if (e.data.id !== id) return
-			const { success, result, error } = e.data
-
-			if (success) {
-				resolve(result)
-			} else {
-				reject(error)
-			}
+	return new Promise<MessageResult['result']>((resolve, reject) => {
+		const cleanup = () => {
+			worker.removeEventListener('message', onMessage)
+			worker.removeEventListener('error', onError)
 		}
+		const onMessage = ({ data }: MessageEvent<MessageResult>) => {
+			if (data.result.id !== id) return
+			cleanup()
+			if (data.success) resolve(data.result)
+			else reject(new Error(data.error || 'Compilation failed.'))
+		}
+		const onError = (event: ErrorEvent) => {
+			event.preventDefault()
+			cleanup()
+			reject(new Error('Could not start the Solidity compiler. Reload the page to retry.'))
+		}
+		worker.addEventListener('message', onMessage)
+		worker.addEventListener('error', onError)
 		worker.postMessage({ code, id })
 	})
 }
@@ -72,48 +77,44 @@ contract AddNumbers {
 		data: artifacts,
 		isLoading,
 		error,
-	} = useQuery<MessageResult, Error>({
+	} = useQuery<MessageResult['result'], Error>({
 		queryKey: ['artifacts', code],
-		queryFn: () => solcWorkerCompile(worker, code) as Promise<MessageResult>,
+		queryFn: () => solcWorkerCompile(worker, code),
+		retry: false,
 	})
 
 	return (
 		<div>
-			<h3>Edit this solidity contract to see how Tevm works</h3>
+			<h3>
+				<label htmlFor="source">Edit the Solidity contract</label>
+			</h3>
 			<Editor
+				textareaId="source"
+				className="lab-source"
 				value={code}
 				onValueChange={(code) => setCode(code)}
 				highlight={(code) => highlight(code, languages.solidity, 'solidity')}
 				padding={10}
 				style={{
 					fontFamily: '"Fira code", "Fira Mono", monospace',
-					fontSize: 12,
+					fontSize: 14,
 				}}
 			/>
 			<h3>Tevm compiler</h3>
 			<p>
 				The Tevm compiler will compile the above solidity contract into the following artifacts using{' '}
-				<a href="https://www.npmjs.com/package/@tevm/solc">
-					import("@tevm/solc").solcCompile
-				</a>{' '}
-				which is just a typesafe wrapper around{' '}
-				<a href="https://docs.soliditylang.org/en/latest/installing-solidity.html">solc</a>. This is the low level
-				compiler used by all tools including hardhat and foundry.
+				<a href="https://www.npmjs.com/package/@tevm/solc">import("@tevm/solc").solcCompile</a> which is just a typesafe
+				wrapper around <a href="https://docs.soliditylang.org/en/latest/installing-solidity.html">solc</a>. This is the
+				low level compiler used by all tools including hardhat and foundry.
 			</p>
-			{artifacts || error ? (
-				<Editor
-					value={JSON.stringify(artifacts)}
-					onValueChange={(code) => setCode(code ?? error?.message)}
-					highlight={(code) => highlight(code, languages.javascript, 'javascript')}
-					contentEditable={false}
-					padding={10}
-					style={{
-						fontFamily: '"Fira code", "Fira Mono", monospace',
-						fontSize: 12,
-					}}
-				/>
+			{error ? (
+				<p role="alert">{error.message || String(error)}</p>
+			) : artifacts ? (
+				<pre>
+					<code>{JSON.stringify(artifacts, null, 2)}</code>
+				</pre>
 			) : isLoading ? (
-				<div>loading artifacts</div>
+				<div role="status">Compiling the contract…</div>
 			) : null}
 		</div>
 	)

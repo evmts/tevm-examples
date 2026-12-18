@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useMemo, useState } from 'react';
 import { useMedia } from 'react-use';
 import { toast } from 'sonner';
@@ -33,13 +34,13 @@ const CallerSelection = () => {
   const [fetchingOwner, setFetchingOwner] = useState<boolean>(false);
 
   // Expand from tablet breakpoint
-  const isTablet = useMedia('(min-width: 640px)'); // sm
+  const isTablet = useMedia('(min-width: 640px)', false); // sm
 
   // The current chain client (Tevm)
   const client = useProviderStore((state) => state.client);
 
   const { account, abi, caller, isHydrated, setCaller, resetCaller } =
-    useConfigStore((state) => ({
+    useConfigStore(useShallow((state) => ({
       // Get the current account
       account: state.account,
       // Get the abi of the current contract (null if not fetched yet)
@@ -52,7 +53,7 @@ const CallerSelection = () => {
       setCaller: state.setCaller,
       // Reset the current address to impersonate as the caller (back to DEFAULT_CALLER)
       resetCaller: state.resetCaller,
-    }));
+    })));
 
   // Whether the current contract (if the account is a contract) has a known owner method
   // If it's the case and it returns an address, it will return its name,

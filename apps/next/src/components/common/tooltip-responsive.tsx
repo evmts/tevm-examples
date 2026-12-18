@@ -63,7 +63,7 @@ const TooltipResponsive: FC<TooltipResponsiveProps> = ({
   classNameContent,
   disabled,
 }) => {
-  const isDesktop = useMedia('(min-width: 768px)'); // md
+  const isDesktop = useMedia('(min-width: 768px)', false); // md
   const triggerMapped = useMemo(() => {
     if (typeof trigger === 'string' && trigger in specialTriggerIcons)
       return specialTriggerIcons[trigger as SpecialTrigger];

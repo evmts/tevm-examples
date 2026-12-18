@@ -35,7 +35,7 @@ const PAGE_SIZES = [5, 10, 20, 30, 40, 50];
 const DataTablePagination = <TData,>({
   table,
 }: DataTablePaginationProps<TData>) => {
-  const isDesktop = useMedia('(min-width: 768px)'); // md
+  const isDesktop = useMedia('(min-width: 768px)', false); // md
 
   return (
     <div className="flex flex-col items-center gap-2 md:flex-row md:justify-between md:gap-6 lg:gap-8">

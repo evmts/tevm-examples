@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import { useState, type FC } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMedia } from 'react-use';
@@ -40,14 +41,14 @@ const SearchBar: FC<SearchBarProps> = ({
     useState<boolean>(!!initialAddress);
 
   // Expand from tablet breakpoint
-  const isTablet = useMedia('(min-width: 640px)'); // sm
+  const isTablet = useMedia('(min-width: 640px)', false); // sm
 
   // Get the chain, client initialization status
-  const { chain, initializing, setProvider } = useProviderStore((state) => ({
+  const { chain, initializing, setProvider } = useProviderStore(useShallow((state) => ({
     chain: state.chain,
     initializing: state.initializing,
     setProvider: state.setProvider,
-  }));
+  })));
 
   // Get the fetching status from the store
   const fetchingAccount = useConfigStore((state) => state.fetchingAccount);
@@ -59,14 +60,19 @@ const SearchBar: FC<SearchBarProps> = ({
   // Update the current account after checking if it's a valid address
   // Let the user know if the address is invalid
   // This will avoid unnecessary requests to the blockchain as well
-  const updateInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isAddress(e.target.value)) {
-      setIsValidAddress(true);
-    } else {
-      setIsValidAddress(false);
-    }
+  const [pasteFailed, setPasteFailed] = useState(false);
+  const updateInput = (value: string) => {
+    setPasteFailed(false);
+    setIsValidAddress(isAddress(value));
+    setInputValue(value);
+  };
 
-    setInputValue(e.target.value);
+  const pasteAddress = async () => {
+    try {
+      updateInput((await navigator.clipboard.readText()).trim());
+    } catch {
+      setPasteFailed(true);
+    }
   };
 
   // Retrieve the state of an account; if called from the example button, this will
@@ -98,7 +104,7 @@ const SearchBar: FC<SearchBarProps> = ({
       >
         Search
       </Label>
-      <div className="grid grid-cols-[1fr_min-content] items-center gap-2 sm:flex sm:gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_min-content] items-center gap-2 sm:flex sm:gap-4">
         <Input
           id="target"
           type="text"
@@ -113,22 +119,24 @@ const SearchBar: FC<SearchBarProps> = ({
           }
           disabled={fetchingAccount}
           value={inputValue}
-          onChange={updateInput}
+          onChange={(event) => updateInput(event.target.value)}
+          aria-invalid={inputValue !== '' && !isValidAddress}
+          aria-describedby="address-feedback"
         />
         {isTablet ? null : (
           <Button
             size="sm"
             variant="ghost"
             className="text-secondary-foreground flex items-center gap-2"
-            onClick={() => navigator.clipboard.readText().then(setInputValue)}
+            onClick={pasteAddress}
           >
             <Icons.paste className="size-4" /> Paste
           </Button>
         )}
         {initializing || hydrating ? (
           <>
-            <Skeleton className="h-[36px] w-[238px]" />
-            <Skeleton className="h-[36px] w-[110px]" />
+            <Skeleton className="h-9 w-full max-w-[238px]" />
+            <Skeleton className="h-9 w-20 sm:w-[110px]" />
           </>
         ) : (
           <>
@@ -143,11 +151,13 @@ const SearchBar: FC<SearchBarProps> = ({
           </>
         )}
       </div>
-      {!isValidAddress && inputValue !== '' ? (
-        <span className="text-secondary-foreground text-sm font-medium">
-          Invalid address
-        </span>
-      ) : null}
+      <span id="address-feedback" className="text-secondary-foreground text-sm font-medium" role="status">
+        {pasteFailed
+          ? 'Clipboard unavailable. Paste an address into the search field.'
+          : inputValue !== '' && !isValidAddress
+            ? 'Invalid address'
+            : ''}
+      </span>
     </div>
   );
 };

@@ -17,7 +17,7 @@ type ExampleButtonProps = {
  */
 const ExampleButton: FC<ExampleButtonProps> = ({ handleAccountSearch }) => {
   // Expand from tablet breakpoint
-  const isTablet = useMedia('(min-width: 640px)'); // sm
+  const isTablet = useMedia('(min-width: 640px)', false); // sm
 
   /* --------------------------------- RENDER --------------------------------- */
   return (

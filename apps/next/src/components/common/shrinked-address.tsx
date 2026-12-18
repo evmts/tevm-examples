@@ -27,7 +27,7 @@ const ShrinkedAddress: FC<ShrinkedAddressProps> = ({
   explorer,
   adapt = true,
 }) => {
-  const isLargeScreen = useMedia('(min-width: 1280px)'); // xl
+  const isLargeScreen = useMedia('(min-width: 1280px)', false); // xl
   const [copy, setCopy] = useState(false);
 
   // Display the full address only on large screens (if adapt is true)

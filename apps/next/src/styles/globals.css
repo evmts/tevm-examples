@@ -12,7 +12,7 @@
 		--flexoki-ui-3: 55 10% 79%;
 
 		--flexoki-tx: 0 3% 6%;
-		--flexoki-tx-2: 50 3% 42%;
+		--flexoki-tx-2: 50 3% 35%;
 		--flexoki-tx-3: 49 7% 70%;
 
 		--flexoki-re: 3 62% 42%;
@@ -27,7 +27,7 @@
 		--flexoki-ui-3: 30 3% 24%;
 
 		--flexoki-tx: 55 10% 79%;
-		--flexoki-tx-2: 43 3% 52%;
+		--flexoki-tx-2: 43 3% 66%;
 		--flexoki-tx-3: 45 2% 33%;
 
 		--flexoki-re: 5 61% 54%;
@@ -45,14 +45,14 @@
 		--secondary: var(--flexoki-ui-2);
 		--secondary-foreground: var(--flexoki-tx-2);
 		--muted: var(--flexoki-bg-2);
-		--muted-foreground: var(--flexoki-tx-3);
+		--muted-foreground: var(--flexoki-tx-2);
 		--accent: var(--flexoki-ui);
 		--accent-foreground: var(--flexoki-tx-2);
 		--destructive: var(--flexoki-re);
 		--destructive-foreground: var(--flexoki-bg);
 		--border: var(--flexoki-ui-2);
 		--input: var(--flexoki-ui-2);
-		--ring: var(--flexoki-ui-3);
+		--ring: var(--flexoki-tx-2);
 		--radius: 0.5rem;
 	}
 }
@@ -63,5 +63,14 @@
 	}
 	body {
 		@apply bg-background text-foreground;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }

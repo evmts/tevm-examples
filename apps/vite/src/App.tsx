@@ -1,6 +1,7 @@
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 
 import { useState } from 'react'
+import './app.css'
 import { EthersExample } from './EthersExample'
 import { SolEditor } from './SolEditor'
 import { WagmiEvents } from './wagmi/WagmiEvents'
@@ -19,29 +20,27 @@ export function App() {
 	} as const
 
 	return (
-		<>
-			<h1>Tevm example</h1>
-			<ConnectButton />
-			{
-				<>
-					<hr />
-					<div style={{ display: 'flex' }}>
-						{Object.keys(components).map((component) => {
-							return (
-								<button
-									key={component}
-									type="button"
-									onClick={() => selectComponent(component as keyof typeof components)}
-								>
-									{component}
-								</button>
-							)
-						})}
-					</div>
-					<h2>{selectedComponent}</h2>
-					{components[selectedComponent]}
-				</>
-			}
-		</>
+		<main className="lab">
+			<header>
+				<h1>Tevm example</h1>
+				<ConnectButton />
+			</header>
+			<div role="group" className="lab-switcher" aria-label="Example">
+				{Object.keys(components).map((component) => (
+					<button
+						key={component}
+						type="button"
+						aria-pressed={selectedComponent === component}
+						onClick={() => selectComponent(component as keyof typeof components)}
+					>
+						{component}
+					</button>
+				))}
+			</div>
+			<section aria-labelledby="lab-heading">
+				<h2 id="lab-heading">{selectedComponent}</h2>
+				{components[selectedComponent]}
+			</section>
+		</main>
 	)
 }

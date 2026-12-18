@@ -1,0 +1,100 @@
+:root {
+	color-scheme: light dark;
+	--paper: light-dark(#fff, #161d29);
+	--ink: light-dark(#13263d, #e7edf7);
+	--line: light-dark(#cdd8e5, #36465d);
+	--accent: light-dark(#095cad, #8cc7ff);
+	font:
+		1rem / 1.55 system-ui,
+		sans-serif;
+	color: var(--ink);
+	background: light-dark(#f3f7fc, #0d131e);
+}
+
+.lab {
+	max-width: 58rem;
+	margin: clamp(1rem, 6vw, 4rem) auto;
+	padding-inline: 2vw;
+	overflow-wrap: anywhere;
+}
+
+.lab header,
+.lab-switcher {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin-bottom: 1.25rem;
+}
+
+.lab header {
+	justify-content: space-between;
+}
+.lab h1,
+.lab h2 {
+	margin: 0;
+	letter-spacing: -0.035em;
+}
+.lab h2,
+.lab-switcher button {
+	text-transform: capitalize;
+}
+.lab h3 {
+	font-size: 1rem;
+}
+.lab a {
+	color: var(--accent);
+}
+
+.lab section,
+.lab-switcher button,
+.lab pre {
+	border: 1px solid var(--line);
+	border-radius: 0.8rem;
+	padding: clamp(0.8rem, 3vw, 1.6rem);
+	background: var(--paper);
+}
+
+.lab-switcher button {
+	padding: 0.55rem 1rem;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.lab-switcher button:hover {
+	border-color: var(--accent);
+}
+.lab-switcher [aria-pressed="true"] {
+	background: var(--accent);
+	color: var(--paper);
+}
+.lab :focus-visible,
+.lab-source:focus-within {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+.lab-source {
+	border-radius: 0.6rem;
+	background: #f7f9fd;
+	color: #18293c;
+	border: 1px solid var(--line);
+}
+.lab .lab-source pre {
+	padding: 0;
+	border: none;
+	background: transparent;
+}
+.lab pre {
+	max-height: 28rem;
+	overflow: auto;
+	font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.lab-switcher button {
+		transition:
+			border-color 150ms ease,
+			background-color 150ms ease;
+	}
+}

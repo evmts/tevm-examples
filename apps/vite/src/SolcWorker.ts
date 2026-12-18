@@ -35,9 +35,8 @@ onmessage = async (e) => {
 
 	devConsole.log('Compiling code', id, code)
 
-	solc = solc ?? (await createSolc('0.8.23'))
-
 	try {
+		solc = solc ?? (await createSolc('0.8.23'))
 		const result = {
 			data: solcCompile(solc, {
 				language: 'Solidity',

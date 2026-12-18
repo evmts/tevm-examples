@@ -1,5 +1,6 @@
 'use client';
 
+import { useShallow } from 'zustand/react/shallow';
 import type { FC } from 'react';
 import { useMedia } from 'react-use';
 import { toast } from 'sonner';
@@ -29,18 +30,18 @@ type ChainSelectionProps = {
 const ChainSelection: FC<ChainSelectionProps> = ({ hydrating = false }) => {
   /* ---------------------------------- STATE --------------------------------- */
   // Expand from tablet breakpoint
-  const isTablet = useMedia('(min-width: 640px)'); // sm
+  const isTablet = useMedia('(min-width: 640px)', false); // sm
   // Get the account and loading (fetching) status of the account & abi (+ method to fetch & update)
   const { account, fetchingAccount, updateAccount } = useConfigStore(
-    (state) => ({
+    useShallow((state) => ({
       account: state.account,
       fetchingAccount: state.fetchingAccount,
       updateAccount: state.updateAccount,
-    }),
+    })),
   );
 
   const { chain, client, forkTime, initializing, setProvider, setForkTime } =
-    useProviderStore((state) => ({
+    useProviderStore(useShallow((state) => ({
       // Get the current chain (selected from the combobox)
       chain: state.chain,
       // Get the current Tevm client
@@ -53,7 +54,7 @@ const ChainSelection: FC<ChainSelectionProps> = ({ hydrating = false }) => {
       setProvider: state.setProvider,
       // Set the fork time for the current chain
       setForkTime: state.setForkTime,
-    }));
+    })));
 
   // Reset the transaction history for a chain
   const resetTxs = useTxStore((state) => state.resetTxs);
@@ -103,9 +104,9 @@ const ChainSelection: FC<ChainSelectionProps> = ({ hydrating = false }) => {
 
   /* --------------------------------- RENDER --------------------------------- */
   return (
-    <div className="relative grid grid-cols-[1fr_min-content] justify-between gap-1 sm:flex sm:items-start">
+    <div className="relative grid grid-cols-[minmax(0,1fr)_min-content] justify-between gap-1 sm:flex sm:items-start">
       {initializing || hydrating ? (
-        <Skeleton className="h-[36px] w-[200px] sm:w-[250px]" />
+        <Skeleton className="h-[36px] min-w-0 w-full sm:w-[250px]" />
       ) : (
         <ComboBoxResponsive
           items={CHAINS.map((chain) => ({
@@ -133,7 +134,7 @@ const ChainSelection: FC<ChainSelectionProps> = ({ hydrating = false }) => {
             }
           }}
           header="Select a chain"
-          className="w-[200px] sm:w-[250px]"
+          className="min-w-0 w-full sm:w-[250px]"
         />
       )}
       {isTablet ? <div className="grow" /> : null}

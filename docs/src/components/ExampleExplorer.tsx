@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CopyCommand } from './CopyCommand'
 
 type Example = {
 	name: string
@@ -58,23 +59,12 @@ const stacks = ['All', ...Array.from(new Set(examples.map((e) => e.stack)))] as 
 
 export function ExampleExplorer() {
 	const [stack, setStack] = useState<(typeof stacks)[number]>('All')
-	const [copied, setCopied] = useState<string | null>(null)
 
 	const visible = stack === 'All' ? examples : examples.filter((e) => e.stack === stack)
 
-	async function copy(scaffold: string) {
-		try {
-			await navigator.clipboard.writeText(scaffold)
-			setCopied(scaffold)
-			setTimeout(() => setCopied(null), 1500)
-		} catch {
-			// Clipboard access can be denied; leave the label unchanged.
-		}
-	}
-
 	return (
 		<div className="ex-explorer">
-			<div className="ex-explorer-head">
+			<div className="ex-explorer-head" role="group" aria-label="Filter examples by stack">
 				<h3>Pick a stack</h3>
 				{stacks.map((s) => (
 					<button key={s} type="button" className="ex-tab" aria-pressed={stack === s} onClick={() => setStack(s)}>
@@ -99,12 +89,7 @@ export function ExampleExplorer() {
 								</span>
 							))}
 						</div>
-						<div className="ex-card-cmd">
-							<code>{e.scaffold}</code>
-							<button type="button" onClick={() => copy(e.scaffold)} aria-label={`Copy scaffold command for ${e.name}`}>
-								{copied === e.scaffold ? 'Copied' : 'Copy'}
-							</button>
-						</div>
+						<CopyCommand className="ex-card-cmd" command={e.scaffold} label={`scaffold command for ${e.name}`} />
 					</div>
 				))}
 			</div>
