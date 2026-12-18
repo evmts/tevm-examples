@@ -12,15 +12,15 @@ documentation remains at [tevm.sh](https://tevm.sh).
 
 ## Requirements
 
-- Node.js 24 (the exact tested version is in `.nvmrc`)
-- pnpm 9
+- Node.js 26 (the exact tested version is in `.nvmrc`)
+- pnpm 12
 - Bun 1.4 for Solidity-import integration tests and interactive Bun runs
 - Foundry only for the optional `apps/vite` `build:contracts` and deploy scripts
 
 ## Install
 
 ```sh
-corepack enable
+npm install --global pnpm@12.30.1
 pnpm install
 ```
 
