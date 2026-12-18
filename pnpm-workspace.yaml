@@ -6,12 +6,14 @@ allowBuilds:
   "@biomejs/biome": true
   "@swc/core": true
   bufferutil: true
+  es5-ext: false
   esbuild: true
   fsevents: true
   keccak: true
   secp256k1: true
   sharp: true
   utf-8-validate: true
+  vue-demi: false
 
 autoInstallPeers: false
 minimumReleaseAgeExclude:
