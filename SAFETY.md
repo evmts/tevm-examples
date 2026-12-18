@@ -30,34 +30,34 @@ Zustand stores persist chain selection, transaction history, styles and config i
 
 ### [ARG] Simulated calls and chain selection
 
-The account, caller, arbitrary-call and ABI table views pass form values to the selected memory client and update transaction history. Selection controls can skip balance checks for simulations. Results and reverts are presented to the user.
+The account, caller, arbitrary-call and ABI table views pass form values to the selected memory client and update transaction history. Selection controls can skip balance checks for simulations. Results and reverts are presented to the user. The search field reads the clipboard only on a Paste click. The same address validation runs for typed and pasted values. A denied read leaves the field unchanged.
 
 | Source | SHA-256 |
 | --- | --- |
 | `apps/next/src/components/core/about.tsx` | `d0318eed6aaa1b985e4e58e7f740b624a3833729c8ea2747e7155d19e64644fd` |
-| `apps/next/src/components/core/account-state.tsx` | `2655f5414fdb30b772cd1d4f03069780f89b5e8af50a108a00ef02200b3741be` |
-| `apps/next/src/components/core/arbitrary-call.tsx` | `bd340ec51d8e5881cf806393b563476ac772de2b606ca0ddcc41b667c4f4eced` |
-| `apps/next/src/components/core/example.tsx` | `eb4dbde65389ae23c9c86197ad6fc8e9a71af5fbd12bfc5d8e480474739ba5b4` |
+| `apps/next/src/components/core/account-state.tsx` | `43583b0ecb6a4ad9739ca9818f5ba51b0edcedbf736861f7ff9f647f60ab9ea5` |
+| `apps/next/src/components/core/arbitrary-call.tsx` | `d60b27dad2e194dca2d5e04c788966d20bfbce5adce584afde8abbf36aac9552` |
+| `apps/next/src/components/core/example.tsx` | `3fe5e965585a7184777ffa634ba58d3ccd979aa5edbb795bd1fb92e41ea8cbdb` |
 | `apps/next/src/components/core/header.tsx` | `25af6c5e0fbfc51bd3f0dcf86c3e3cb0fa2bd7303377cfa269c99c87e3636722` |
 | `apps/next/src/components/core/interact.tsx` | `691ebe910bdd0b8ee74f1231cdce1203a1fab500bf6acfcaec6ab54cb4197a5a` |
-| `apps/next/src/components/core/interface/index.tsx` | `6a3a57edecf879749447f2074a6324ce6037f00d87fc7638cacf61b811ba2ad1` |
-| `apps/next/src/components/core/interface/table.tsx` | `5c8c02fde0681414e80a209b0310cf7e067294baa95c6aeb7afc9bd3e2a57bcd` |
-| `apps/next/src/components/core/search-bar.tsx` | `43395f55f971ca20f5121d370de3bd8bf3f4e1b0cd24b5605f85ac6ba9b084e9` |
-| `apps/next/src/components/core/selection/caller.tsx` | `8e2fa74c22bd54b1e02e4d36f348b08e4bc639e5d5ba6dd310585a57fa4fb862` |
-| `apps/next/src/components/core/selection/chain.tsx` | `c04ad218a62c5c9b35aba47f1252199b1eb9ba81e6a85f32bc08fbb17143db43` |
-| `apps/next/src/components/core/selection/skip-balance.tsx` | `863bb64c02010c3c335d4dbe279a15e7b05ba6958f47276d510fef51c4bf210d` |
+| `apps/next/src/components/core/interface/index.tsx` | `f206d55f13955de64613d2e7ac4517271bb5db4d12ee40a76c0f2c434770f99f` |
+| `apps/next/src/components/core/interface/table.tsx` | `ca8c80a1a8575b9376e4b3f1c75c1f8a3a517884cfd680577165eeb997e19350` |
+| `apps/next/src/components/core/search-bar.tsx` | `efd5ca569f2ca80825a3322801c584d3c2a5fd4cec479e1523a94091ac624be3` |
+| `apps/next/src/components/core/selection/caller.tsx` | `1de5b2f2127edbbc428dde32635094c2d11380e2510b439362e82f55e1477002` |
+| `apps/next/src/components/core/selection/chain.tsx` | `259fed1e3a24a681562aeebbfba1ee9dfbf4c5336a660b374085ad01cdefa8f2` |
+| `apps/next/src/components/core/selection/skip-balance.tsx` | `6717e1e15b842c17d8affcf5f12c0982321c5dc2835cb7547a0629b0e65eedc9` |
 | `apps/next/src/components/core/tx-history/collapsible-mobile.tsx` | `a90accc354bedc8bc3fd463e9acb3c16b49ce7df279ca7d0b0f5c4ca76c65ecd` |
-| `apps/next/src/components/core/tx-history/index.tsx` | `52ceafeaea1c02f6fa427ad5beb8eef33f23491fa3fd8cefa6fd8efe17d3b3a5` |
-| `apps/next/src/components/core/tx-history/table.tsx` | `6f3864785ae3ee54f4e39224061068e4deb8c246e32c07bdb4046a7fb42b39b8` |
+| `apps/next/src/components/core/tx-history/index.tsx` | `1e5dd32f29331e1cd84facc5254e06adf40a22ff751ba1f4976faaa04281f44d` |
+| `apps/next/src/components/core/tx-history/table.tsx` | `a53bd302f0bae4672a573b747daaae8ca24c7c247e5b636ced792e95c1b22c38` |
 
 ### [ARG] Browser worker and compiler
 
-SolEditor exchanges source and request IDs with a module worker. SolcWorker parses the message with Zod and compiles Solidity with version 0.8.23. Source size and compilation time are caller-controlled.
+SolEditor exchanges source and request IDs with a module worker. SolcWorker parses the message with Zod and compiles Solidity with version 0.8.23. Source size and compilation time are caller-controlled. The editor matches replies by request ID, removes listeners on completion or worker error, and renders compiler output as read-only text.
 
 | Source | SHA-256 |
 | --- | --- |
-| `apps/vite/src/SolEditor.tsx` | `4491ebc294c689911c610642a2a4d2788299ffc6e02b0b1858007a5829831f4e` |
-| `apps/vite/src/SolcWorker.ts` | `eaca904f404ef1961c8f5594cbc1c2a1aae0f8fe7561fbe2aef12757e873e50a` |
+| `apps/vite/src/SolEditor.tsx` | `30f4c033f5505268d8eeefea62d02ff1daf0eb95ecd30c9d9aff4cf49edc092b` |
+| `apps/vite/src/SolcWorker.ts` | `d4f1a46a315b463ee7dfb6980e64f01b50d4617fa653398776850782762028cb` |
 | `apps/vite/src/hooks/useDebounce.ts` | `1b809c082a0a5c37a25e32bfc72d78a800e70bdcc8b5e327fbbd2b2beeb2cdc1` |
 
 ### [ARG] User-authorized deployment and wallet writes
@@ -84,7 +84,7 @@ The ERC721 examples update token IDs and ownership through mint calls. Explicit 
 
 ### [ARG] Public RPC and wallet integrations
 
-The Bun, esbuild, Svelte and Vite examples use published TEVM, viem, ethers or Wagmi APIs to read chain state, subscribe to events or build forked clients. The interactive examples can contact configured remote RPC endpoints.
+The Bun, esbuild, Svelte and Vite examples use published TEVM, viem, ethers or Wagmi APIs to read chain state, subscribe to events or build forked clients. The interactive examples can contact configured remote RPC endpoints. The Svelte example only reads contract state. Refresh and Retry repeat those reads, updating the displayed supply, owner and balance together after success.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -95,7 +95,7 @@ The Bun, esbuild, Svelte and Vite examples use published TEVM, viem, ethers or W
 | `apps/esbuild/src/ownerOf.js` | `4199b3adabf3cb018343b1496dfdb03e5e6233bdd8392f9e2e0e47fc6a13ba99` |
 | `apps/svelte-ethers/src/addresses.ts` | `918d63df73a86cfe305982074b765270de0d19586e77946f8500096494439ec4` |
 | `apps/svelte-ethers/src/lib/index.js` | `4beec0ade3bea5be651939b305bccf69d48506c74eda0a1a50a0dd6c79c4e91a` |
-| `apps/svelte-ethers/src/routes/+page.svelte` | `f85c1b13ad467174ec5291338f01972caba94d2e27d34d2c8d668509870a15a4` |
+| `apps/svelte-ethers/src/routes/+page.svelte` | `65f1fbf9a340d8b226c1d127e76b66dfefbc52adfc4da46ef66c2bfe835166a5` |
 | `apps/vite/src/EthersExample.tsx` | `b39faf414e2de58ba3894f4c4a99b5fa136bbb1e5d7f79cc4ab42994439fc5bd` |
 | `apps/vite/src/vm/Pure.tsx` | `2356bdb53df783b26d3265f1f61b6cafab103555bc137d83f3c8767ca3f78c1a` |
 | `apps/vite/src/vm/run.ts` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
@@ -150,11 +150,11 @@ Build files import published compilers, load Solidity plugins or define framewor
 
 ### [ARG] Browser presentation and component state
 
-Next.js routes and components render React values, update form/table state, and in interactive controls schedule timers or write an address to the clipboard. Framework bindings handle DOM rendering. The Vite entry renders the example UI and composes its providers.
+Next.js routes and components render React values, update form/table state, and in interactive controls schedule timers or write an address to the clipboard. Framework bindings handle DOM rendering. The Vite entry renders the example UI and composes its providers. Next.js selects store fields with shallow equality and uses a consistent server and first client render for viewport-dependent controls.
 
 | Source | SHA-256 |
 | --- | --- |
-| `apps/next/src/app/address/[account]/page.tsx` | `73f1bc7f89c793f2e8adf111080792b341c904fa08d59af8f251d3aa50325ff9` |
+| `apps/next/src/app/address/[account]/page.tsx` | `a886707bb8c41da5484063db0cde9c14c35e4edf08d73af9988252eb78d59ba7` |
 | `apps/next/src/app/global-error.tsx` | `77ac51ea0a6fecccd547de057c2997a6d9bad18801fcd245797aa86711809fea` |
 | `apps/next/src/app/layout.tsx` | `b964928aa3c159fcc8423b5ca13d45bef749dec15bdaaa2dc7eeb8f743422e48` |
 | `apps/next/src/app/loading.tsx` | `d8dede9da3c74de9b5d9b7a2d0e63b3e9f5710ee3c3bbe679266697d9a5f0125` |
@@ -164,25 +164,25 @@ Next.js routes and components render React values, update form/table state, and 
 | `apps/next/src/components/common/elapsed-time.tsx` | `12f0da4e54629e0821b96605840418a24e28dd8e704dc71dbd9c4bc529f8284b` |
 | `apps/next/src/components/common/icons.tsx` | `a7d5110b28ac9729dcebae8303a68a81453582e8628bb1e348618b61d94449f6` |
 | `apps/next/src/components/common/nav-bar.tsx` | `7cd1e98b4a185e7eef3f7df95b0777bdeb8a216dd071e44d36fb68943e5bf3ab` |
-| `apps/next/src/components/common/shrinked-address.tsx` | `e3cc6f052db4c5bcde4609a969e99e270335bc672d7f643e923b939b2ff4d53e` |
+| `apps/next/src/components/common/shrinked-address.tsx` | `6f68560f8b099b42955f029eef6a3d2adfbd42c04304e0ea641e48e89a52cd08` |
 | `apps/next/src/components/common/site-header.tsx` | `409b5e540a54f3362989b9735e3e3e2b812b5f5ba47aeb1a345369f0d47b9b05` |
 | `apps/next/src/components/common/theme-toggle.tsx` | `1814c851b8d2f636fd2f341da0f45f3e7bebda9273b2c5e045ffad232bbcd00f` |
-| `apps/next/src/components/common/tooltip-responsive.tsx` | `aea44463b0acc52076fead5dd5dc3f87253e7a6c5454f0af34015ba86c337046` |
+| `apps/next/src/components/common/tooltip-responsive.tsx` | `2fb773917171689c8f4a3bd2550fa38cbe4e1f18a737c02749b3501f2963ad09` |
 | `apps/next/src/components/common/typography.tsx` | `1e45e144c011856647abc83fe1e83d6e112b77886514ad37547a869bd4aeb963` |
 | `apps/next/src/components/config/theme-provider.tsx` | `a13139cf8435eca17140ce1b40a70e12b213cfa6fad02ccc8af39acc7859908f` |
 | `apps/next/src/components/config/theme-switcher.tsx` | `c0a6bcfeb45282d29d0c9cbb1f2e53ffef81e67e7c1012a798a786557cb218a0` |
 | `apps/next/src/components/layouts/base.tsx` | `4607b88cac6bde7e17526d6ad1ed3a4c31111c006a16208e7922be060869b4b5` |
 | `apps/next/src/components/layouts/container.tsx` | `22388e6734dbc66ed287dc609ec7562e11bacffe9d21fc3a34a2d3278e24aa70` |
-| `apps/next/src/components/templates/combobox-responsive.tsx` | `94da5b00b69afd6f6a838129a3f7b8dcd2d5ffead3e210bb640b1e094d99b869` |
+| `apps/next/src/components/templates/combobox-responsive.tsx` | `095554f5f61fc84872a6c954bdc9600c94ee33ba18a34fae835907d22dd17dae` |
 | `apps/next/src/components/templates/table/column-header.tsx` | `11b610d32c718314e080383ff6a4eb3c4d1b2eecbafeac9ee03a024f68ec21f4` |
 | `apps/next/src/components/templates/table/data-table-expandable.tsx` | `fdd7c9153005756aeca9384e7373cf607c615db07fc6327f471d3994f00542d9` |
 | `apps/next/src/components/templates/table/data-table.tsx` | `0877cab62c57087f8511ad5962d651e570bbc8b25109fa60c7beab50f7c943f8` |
 | `apps/next/src/components/templates/table/faceted-filter.tsx` | `2615e064ad762939f36508bd5432dba086a4c75b859fbdf53e5020be186f11eb` |
-| `apps/next/src/components/templates/table/pagination.tsx` | `5863f0ccb856959d6ee8151f60288a3edd1fc8fe93d21fbfcbce2036a0bf4f1b` |
+| `apps/next/src/components/templates/table/pagination.tsx` | `84f8cd8a47402d49daf26987cd6407a9d9629fd0c41f54273b7eb276939e35a2` |
 | `apps/next/src/components/templates/table/view.tsx` | `6f3f090b980df59efee9a94e695a7587de93103e9dfe82c47071a172b42ab04e` |
 | `apps/next/src/components/ui/accordion.tsx` | `6802363f2a6de3cef33e9bbaf1d10b0567d03eae0dc0b5af67bd6a4d688736de` |
 | `apps/next/src/components/ui/badge.tsx` | `8eac2f3d2564ba2739256c9c55c594082b3816f10aac533bf228358f0d240cf5` |
-| `apps/next/src/components/ui/button.tsx` | `e889d367c6b3002186c74c8621b984b624f06041245dcfb4240487da99cd4576` |
+| `apps/next/src/components/ui/button.tsx` | `f63273bd2c954afb8e371402e47abdf64e8459bd9dbc5d63d803e8068ca5c6f9` |
 | `apps/next/src/components/ui/collapsible.tsx` | `aedcd10b62404b39d8d5544c01fee90aa7b66e7280bb80a215601ad198a1b8fd` |
 | `apps/next/src/components/ui/command.tsx` | `59d980b9ce5d004172b371cc5e3ca77f9afcbd89bfd97a624cffedcf59bb56e4` |
 | `apps/next/src/components/ui/dialog.tsx` | `5af54b0c50044ac8259cdb339b71849fb6234e42919d65f62a121667e74ac7b6` |
@@ -205,20 +205,20 @@ Next.js routes and components render React values, update form/table state, and 
 | `apps/next/src/lib/types/providers.ts` | `8a25965e0cc9fc1f454d1f7bf962d2b6198500a0c6b5a09d2b7c832b2e706498` |
 | `apps/next/src/lib/types/templates.ts` | `8243f81845fcf44e86d8886a0c18697fb32f4ab03cb2a0f3cd4f6faef48975a5` |
 | `apps/next/src/lib/types/tx.ts` | `9d96f389cc7b05183b19f81a1ac05c230c9591970ac29d07122d34d4bdd35541` |
-| `apps/vite/src/App.tsx` | `81ec39827086c5a957ca37fafaa821d88facade82e4cede1a1fa32230b9e3624` |
+| `apps/vite/src/App.tsx` | `f16c35a5b7ac67be7f458debf8ba4537376365f3d75a894a4a25cd014a8387b3` |
 | `apps/vite/src/addresses.ts` | `1de19fa18753126774902766e23012c4fc85562b3bcdacbb6e30b8f63f98aa76` |
 | `apps/vite/src/main.tsx` | `58a4682d6ebd68c940dac7876931f4d307a55b1251b09ebe7b786bb6533477fd` |
 | `apps/vite/src/utils/getRandomInt.ts` | `81387b28ca0d39977384e795b0fe9273623fd56c1274b602ad4608797cdf3165` |
 
 ### [ARG] Documentation interface
 
-The docs render examples, links and snippets. Copy controls write the selected command to the browser clipboard after user interaction and reset local state on a timer.
+The docs render examples, links and snippets. Copy controls write the selected command to the browser clipboard after user interaction and clear successful feedback on a timer. Unmounting the control cancels the timer. A denied write displays Retry and does not trigger a second write automatically.
 
 | Source | SHA-256 |
 | --- | --- |
 | `docs/src/components/CodeWindow.tsx` | `3f718ccd8c45e3cb6c41e13d7c73510b2addb5f8cdde1b90e198fa7be5a0eba1` |
-| `docs/src/components/CopyCommand.tsx` | `2fc4b69ec709570bd810f0171a57a5bc6ec18c6fd81703a7ad7d6f4ee95926b6` |
-| `docs/src/components/ExampleExplorer.tsx` | `f9b463326a50bef8e49a8bd447f25c1c70034697c8166e2428957a3098811ca0` |
+| `docs/src/components/CopyCommand.tsx` | `7df4f8e8002f5aed932e379a382486845da55f9ac593c8eb053e00c608a4ffb8` |
+| `docs/src/components/ExampleExplorer.tsx` | `3ea1285e3797f363df2939c885063e925fc0b4599f70901b64674a61e12a01c7` |
 | `docs/src/components/FeatureGrid.tsx` | `95ea5b99630db6dfe5cfb58de10db6ec0bb029ef21e4694c5df96183cd3aa87a` |
 | `docs/src/components/LandingHero.tsx` | `424b9b3215c865cf3f6d371469d5053739cb96dcd828593d4e617d066265bb67` |
 | `docs/src/components/SiteSwitcher.tsx` | `a3e07999acf3f24f4fec59e5cc5b13ddcaae201322aa50d6e02d7f679f33377a` |
