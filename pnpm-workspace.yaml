@@ -8,6 +8,7 @@ allowBuilds:
   bufferutil: true
   es5-ext: false
   esbuild: true
+  forge-deploy: false
   fsevents: true
   keccak: true
   secp256k1: true

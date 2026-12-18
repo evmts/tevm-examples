@@ -23,7 +23,7 @@
     "@tevm/contract": "^1.0.0",
     "@tevm/jsonrpc": "^1.0.0-next.148",
     "bun-types": "^1.4.5",
-    "viem": "~2.58.14"
+    "viem": "2.46.0"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "^5.6.1",
