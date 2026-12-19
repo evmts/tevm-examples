@@ -21,7 +21,7 @@
 		"test:e2e": "node e2e/bundle.e2e.mjs"
 	},
 	"dependencies": {
-		"@tevm/contract": "^1.0.0",
+		"@tevm/contract": "^1.0.1",
 		"viem": "2.46.0",
 		"zod": "^4.6.7"
 	},
