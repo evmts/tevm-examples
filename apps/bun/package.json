@@ -20,7 +20,7 @@
     "test:e2e": "bun test ./e2e/mint.e2e.ts"
   },
   "dependencies": {
-    "@tevm/contract": "^1.0.0",
+    "@tevm/contract": "^1.0.1",
     "@tevm/jsonrpc": "^1.0.0-next.148",
     "bun-types": "^1.4.5",
     "viem": "2.46.0"
