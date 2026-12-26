@@ -20,3 +20,9 @@ with tempfile.TemporaryDirectory() as tmp:
     if result.returncode != 1 or "source pin mismatch" not in result.stderr:
         raise SystemExit("source mutation did not trigger the expected drift failure")
     print("mutated smoke status predicate rejected")
+
+    path.unlink()
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 1 or path.name not in result.stderr:
+        raise SystemExit("missing pinned source did not trigger a failure naming the file")
+    print("missing pinned source rejected")
