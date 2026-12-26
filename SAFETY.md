@@ -88,7 +88,7 @@ The Bun, esbuild, Svelte and Vite examples use published TEVM, viem, ethers or W
 
 | Source | SHA-256 |
 | --- | --- |
-| `apps/bun/readContract.ts` | `2108bd6d0cb6e11693da1e97f71a37c3685615394b271d9a4c7a746d35e3a159` |
+| `apps/bun/readContract.ts` | `cc5ad5b0a2251911175bbde39b64e28552f4412337143013bc8851212725500d` |
 | `apps/esbuild/src/addresses.js` | `ffe86c7c93435be100350a6747eac328c7555cd38c98d3c9d3583c811fb919d3` |
 | `apps/esbuild/src/constants.js` | `d36c29085749dd90145469025bf647024e9856911cded545a4ef2c9704f0f0a9` |
 | `apps/esbuild/src/index.js` | `f00d944ed6bad822e1fc76f5a9e037197234d58542f9b5ec7de895a75c0fc4d6` |

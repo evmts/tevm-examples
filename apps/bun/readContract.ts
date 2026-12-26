@@ -81,6 +81,6 @@ export const readContract = async ({
 // Execute if run directly
 if (import.meta.main) {
 	readContract()
-		.then((result) => console.log(JSON.stringify(result, null, 2)))
+		.then((result) => console.log(JSON.stringify(result.toString())))
 		.catch((error) => console.error('Error:', error))
 }

@@ -32,3 +32,13 @@ if (process.env.RPC_URL) {
 		expect(await readContract()).toBe(BigInt(1))
 	})
 }
+
+test('prints a large balance as a lossless decimal JSON string when run directly', () => {
+	const { exitCode, stdout, stderr } = Bun.spawnSync({
+		cmd: [process.execPath, '--preload', './e2e/mockBalance.ts', './readContract.ts'],
+		cwd: import.meta.dir,
+	})
+	expect(exitCode).toBe(0)
+	expect(stderr.toString()).toBe('')
+	expect(JSON.parse(stdout.toString())).toBe('9007199254740993')
+})
