@@ -13,6 +13,7 @@
 import { dirname, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { fileURLToPath } from 'node:url'
+import { createSeededRng, readIntFlag } from './fuzz-options.mjs'
 import {
 	checkTevmRangeConsistency,
 	parseJsonc,
@@ -35,29 +36,9 @@ Options:
 	process.exit(0)
 }
 
-function readIntFlag(name, fallback) {
-	const idx = process.argv.indexOf(name)
-	if (idx === -1) return fallback
-	const parsed = Number(process.argv[idx + 1])
-	if (!Number.isInteger(parsed) || parsed < 1) {
-		throw new Error(`Invalid ${name} value: ${String(process.argv[idx + 1])}`)
-	}
-	return parsed
-}
-
 const TRIALS = readIntFlag('--trials', 600)
 const SEED = readIntFlag('--seed', 0x7e4e0001)
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-
-function createSeededRng(seed) {
-	let state = seed >>> 0
-	return () => {
-		state = (state + 0x6d2b79f5) >>> 0
-		let t = Math.imul(state ^ (state >>> 15), 1 | state)
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-	}
-}
 
 function assert(cond, msg) {
 	if (!cond) throw new Error(`FUZZ INVARIANT VIOLATION: ${msg}`)
@@ -109,7 +90,17 @@ const BAD_CONFIGS = [
 	{ include: ['src', null] },
 	{ exclude: [42] },
 ]
-const MALFORMED_JSONC = ['{', '{"a": }', '/* unclosed comment', '{} /* unfinished', '[1/*x*/2]', '[,]', '{,}', '}{', '[1, 2,']
+const MALFORMED_JSONC = [
+	'{',
+	'{"a": }',
+	'/* unclosed comment',
+	'{} /* unfinished',
+	'[1/*x*/2]',
+	'[,]',
+	'{,}',
+	'}{',
+	'[1, 2,',
+]
 
 const rng = createSeededRng(SEED)
 const started = performance.now()
@@ -215,7 +206,10 @@ for (let t = 0; t < TRIALS; t++) {
 	const peer = makeValidManifest('peer')
 	peer.peerDependencies = { tevm: range }
 	base.optionalDependencies = { tevm: range }
-	const manifests = new Map([[dirName, base], ['peer', peer]])
+	const manifests = new Map([
+		[dirName, base],
+		['peer', peer],
+	])
 	assert(checkTevmRangeConsistency(manifests).length === 0, `trial ${t}: equal declarations rejected`)
 	peer.peerDependencies.tevm = `^0.0.${t}`
 	assert(checkTevmRangeConsistency(manifests).length === 1, `trial ${t}: version drift escaped`)
