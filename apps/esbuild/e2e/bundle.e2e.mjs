@@ -22,6 +22,7 @@ const owner = '0x1a1E021A302C237453D3D45c7B82B19cEEB7E2e6'
 // keccak256("ownerOf(uint256)")[0:4] followed by tokenId 1.
 const expectedData = `0x6352211e${'1'.padStart(64, '0')}`
 const calls = []
+let reply = { result: `0x${owner.slice(2).toLowerCase().padStart(64, '0')}` }
 
 const server = createServer(async (request, response) => {
 	let body = ''
@@ -31,7 +32,7 @@ const server = createServer(async (request, response) => {
 		calls.push({ method, params })
 		if (method === 'eth_chainId') return { jsonrpc: '2.0', id, result: '0x1' }
 		if (method === 'eth_call') {
-			return { jsonrpc: '2.0', id, result: `0x${owner.slice(2).toLowerCase().padStart(64, '0')}` }
+			return { jsonrpc: '2.0', id, ...reply }
 		}
 		return { jsonrpc: '2.0', id, error: { code: -32601, message: `unexpected method ${method}` } }
 	}
@@ -47,21 +48,35 @@ const fail = (message) => {
 	process.exit(1)
 }
 
-let stdout
-try {
-	;({ stdout } = await promisify(execFile)(process.execPath, [bundle], {
+async function runBundle() {
+	return promisify(execFile)(process.execPath, [bundle], {
 		env: { ...process.env, RPC_URL_MAINNET: rpcUrl },
 		timeout: 30_000,
-	}))
-} catch (error) {
-	fail(`bundle exited with an error: ${error.stderr || error.message}`)
+	})
 }
 
-const call = calls.find((entry) => entry.method === 'eth_call')
-if (!call) fail('bundle never sent eth_call')
-if (call.params[0].to.toLowerCase() !== addresses[1].toLowerCase()) fail(`eth_call went to ${call.params[0].to}`)
-if ((call.params[0].data ?? call.params[0].input) !== expectedData) fail(`unexpected calldata ${call.params[0].data}`)
-if (stdout.trim() !== owner) fail(`bundle printed ${JSON.stringify(stdout.trim())}, expected ${owner}`)
+try {
+	const { stdout } = await runBundle()
+	const call = calls.find((entry) => entry.method === 'eth_call')
+	if (!call) fail('bundle never sent eth_call')
+	if (call.params[0].to.toLowerCase() !== addresses[1].toLowerCase()) fail(`eth_call went to ${call.params[0].to}`)
+	if ((call.params[0].data ?? call.params[0].input) !== expectedData) fail(`unexpected calldata ${call.params[0].data}`)
+	if (stdout.trim() !== owner) fail(`bundle printed ${JSON.stringify(stdout.trim())}, expected ${owner}`)
 
-server.close()
+	// An empty contract response must not be displayed as the zero address.
+	reply = { result: '0x' }
+	const empty = await runBundle()
+	if (empty.stdout.trim() || !/returned no data|zero data/i.test(empty.stderr)) fail('missing empty-result diagnostic')
+
+	// A revert and a successful zero-address decode have distinct CLI outcomes.
+	reply = { error: { code: 3, message: 'execution reverted: token not minted' } }
+	const reverted = await runBundle()
+	if (reverted.stdout.trim() || !/revert/i.test(reverted.stderr)) fail('missing revert diagnostic')
+
+	reply = { result: `0x${'0'.repeat(64)}` }
+	const zero = await runBundle()
+	if (zero.stdout.trim() !== `0x${'0'.repeat(40)}`) fail(`incorrect zero-address decoding: ${JSON.stringify(zero)}`)
+} finally {
+	server.close()
+}
 console.log(`e2e: OK dist/index.js read ownerOf(1) = ${owner} through ${rpcUrl}`)

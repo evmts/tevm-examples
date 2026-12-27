@@ -1,8 +1,8 @@
+import { expect, test } from 'bun:test'
 import { createMemoryClient, PREFUNDED_ACCOUNTS } from 'tevm'
+import { ERC20 } from 'tevm/contract'
 import { encodeFunctionData } from 'viem'
 import { DeployableExampleContract } from './e2e/DeployableExampleContract.s.sol'
-import { ERC20 } from 'tevm/contract'
-import { expect, test } from 'bun:test'
 import { readContract } from './readContract'
 
 test('uses the ERC20 ABI exported by the published tevm package', () => {
@@ -12,7 +12,11 @@ test('uses the ERC20 ABI exported by the published tevm package', () => {
 test('reads the minted balance from in-memory contract storage', async () => {
 	const memory = createMemoryClient()
 	const account = PREFUNDED_ACCOUNTS[0].address
-	const deployment = await memory.tevmDeploy({ ...DeployableExampleContract.deploy(), from: account, addToBlockchain: true })
+	const deployment = await memory.tevmDeploy({
+		...DeployableExampleContract.deploy(),
+		from: account,
+		addToBlockchain: true,
+	})
 	expect(deployment.errors).toBeUndefined()
 	const address = deployment.createdAddress as `0x${string}`
 	const options = { client: memory, address, account }
@@ -41,4 +45,71 @@ test('prints a large balance as a lossless decimal JSON string when run directly
 	expect(exitCode).toBe(0)
 	expect(stderr.toString()).toBe('')
 	expect(JSON.parse(stdout.toString())).toBe('9007199254740993')
+})
+
+const zero = '0x0000000000000000000000000000000000000000'
+type Options = Parameters<typeof readContract>[0]
+
+function reader(answer: (request: Record<string, unknown>) => Promise<bigint>) {
+	return { readContract: answer } as unknown as NonNullable<Options>['client']
+}
+
+test('an injected reader receives the default balance query without using the fork', async () => {
+	const client = reader(async (request) => {
+		expect(request).toEqual({ address: zero, args: [zero], functionName: 'balanceOf', abi: ERC20.abi })
+		return BigInt(0)
+	})
+	expect(await readContract({ client })).toBe(BigInt(0))
+})
+
+test('a custom ABI is passed to the reader without replacing it with the built-in ABI', async () => {
+	const abi = [...ERC20.abi] as typeof ERC20.abi
+	const client = reader(async (request) => {
+		expect(request.abi).toBe(abi)
+		return BigInt(1)
+	})
+	await readContract({ client, abi })
+})
+
+test('the exact upstream rejection reaches the caller', async () => {
+	const failure = new Error('no contract deployed')
+	const client = reader(async () => {
+		throw failure
+	})
+	await expect(readContract({ client })).rejects.toBe(failure)
+})
+
+test('a synchronous transport exception becomes a rejected read', async () => {
+	const client = reader(() => {
+		throw new Error('transport offline')
+	})
+	await expect(readContract({ client })).rejects.toThrow('transport offline')
+})
+
+test('a second read observes a changed balance from the same client', async () => {
+	let amount = BigInt(1)
+	const client = reader(async () => amount)
+	expect(await readContract({ client })).toBe(amount)
+	amount = BigInt('9007199254740993')
+	expect(await readContract({ client })).toBe(amount)
+})
+
+test('generated account and contract pairs keep distinct roles in concurrent balance reads', async () => {
+	const queries = Array.from({ length: 32 }, (_, i) => ({
+		account: `0x${(i + 1).toString(16).padStart(40, '0')}` as const,
+		address: `0x${(100 + i).toString(16).padStart(40, '0')}` as const,
+	}))
+	const client = reader(async ({ address, args }) => {
+		return BigInt(String(address)) * BigInt(100) + BigInt(String((args as string[])[0]))
+	})
+	expect(await Promise.all(queries.map((query) => readContract({ client, ...query })))).toEqual(
+		queries.map((_, i) => BigInt((100 + i) * 100 + i + 1)),
+	)
+})
+
+test('balances at every uint256 bit boundary round-trip without number coercion', async () => {
+	for (let bit = 0; bit <= 256; bit++) {
+		const amount = (BigInt(1) << BigInt(bit)) - BigInt(1)
+		expect(await readContract({ client: reader(async () => amount) })).toBe(amount)
+	}
 })

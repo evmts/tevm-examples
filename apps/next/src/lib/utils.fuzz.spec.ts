@@ -53,3 +53,32 @@ describe(`${formatInputValue.name} (fuzz)`, () => {
     );
   });
 });
+
+describe('generated pasted inputs', () => {
+	it('recovers arbitrary mixtures of boolean words and toggle values', () => {
+		fc.assert(fc.property(fc.array(fc.tuple(fc.boolean(), fc.boolean())), (pairs) => {
+			const input = pairs.map(([value, numeric]) => numeric ? Number(value) : value).join(',\n')
+			expect(formatInputValue('bool[]', input)).toEqual(pairs.map(([value]) => value))
+		}), params)
+	})
+
+	it('interprets any hex quantity without losing significant bits', () => {
+		fc.assert(fc.property(uint256, (amount) => {
+			expect(formatInputValue('uint256', `0x${amount.toString(16)}`)).toBe(amount)
+		}), params)
+	})
+
+	it('preserves ordering and byte widths across pasted byte arrays', () => {
+		fc.assert(fc.property(fc.array(fc.uint8Array({ maxLength: 32 })), (arrays) => {
+			const encoded = arrays.map((bytes) => `0x${Buffer.from(bytes).toString('hex')}`)
+			expect(formatInputValue('bytes[]', encoded.join('\t, '))).toEqual(encoded)
+		}), params)
+	})
+
+	it('leaves arbitrary scalar text untouched even when it contains array delimiters', () => {
+		fc.assert(fc.property(fc.string(), fc.string(), (left, right) => {
+			const input = `${left}, \n${right}`
+			expect(formatInputValue('string', input)).toBe(input)
+		}), params)
+	})
+})

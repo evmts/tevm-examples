@@ -50,3 +50,43 @@ describe(`${stringify.name} (fuzz)`, () => {
 		)
 	})
 })
+
+describe('formatting generated transaction views', () => {
+	it('keeps exact signed deltas recoverable after pretty printing', () => {
+		fc.assert(
+			fc.property(fc.array(fc.bigInt()), fc.constantFrom('\t', ' ', '    '), (amounts, space) => {
+				const text = stringify(amounts, null, space)
+				expect(text).toBe(JSON.stringify(amounts.map(String), null, space))
+				expect(JSON.parse(text).map(BigInt)).toEqual(amounts)
+			}),
+			params,
+		)
+	})
+
+	it('passes converted values to the formatter in log order', () => {
+		fc.assert(
+			fc.property(fc.array(fc.bigInt()), (amounts) => {
+				const seen: string[] = []
+				stringify(
+					amounts.map((amount) => ({ amount })),
+					(key, value) => {
+						if (key === 'amount') seen.push(value)
+						return value
+					},
+				)
+				expect(seen).toEqual(amounts.map(String))
+			}),
+			params,
+		)
+	})
+
+	it('allows filtering generated logs by token amount without losing positional indices', () => {
+		fc.assert(
+			fc.property(fc.array(fc.bigInt()), fc.bigInt(), (amounts, threshold) => {
+				const text = stringify(amounts, (key, value) => (key && BigInt(value) < threshold ? undefined : value))
+				expect(JSON.parse(text)).toEqual(amounts.map((amount) => (amount < threshold ? null : String(amount))))
+			}),
+			params,
+		)
+	})
+})

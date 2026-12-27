@@ -20,3 +20,15 @@ describe(stringify.name, () => {
 		JSON.stringify(plain)
 	})
 })
+
+describe('receipt display modes', () => {
+	bench('indented transaction inspector', () => {
+		stringify(receipt, null, 2)
+	})
+	bench('formatted log values with a custom replacer', () => {
+		stringify(receipt, (key, value) => (key === 'tokenId' ? `#${value}` : value))
+	})
+	bench('collapsed transaction summary omitting the log collection', () => {
+		stringify(receipt, (key, value) => (key === 'logs' ? undefined : value))
+	})
+})
