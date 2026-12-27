@@ -110,7 +110,7 @@ The adjacent fast-check suites exercise Solidity input conversion and BigInt ser
 | Source | SHA-256 |
 | --- | --- |
 | `apps/next/src/lib/utils.ts` | `6ace591f1e67d30717f33873e006b17a88aff1aa1f19644cc8981376515a5faa` |
-| `apps/vite/src/utils/stringify.ts` | `b8041af50c3e639dcf9dbb826eaebaac7243f86d5b9064634d811f65b0ceb491` |
+| `apps/vite/src/utils/stringify.ts` | `c9169819549f5e29d25b72de918a6e8c9673964b88f25ab08181cc65db3f8400` |
 
 ### [TEST] HTTP smoke harness
 

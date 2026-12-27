@@ -20,6 +20,13 @@ describe(formatInputValue.name, () => {
     ]);
   });
 
+  it('ignores leading, trailing, and repeated comma or whitespace separators', () => {
+    expect(formatInputValue('uint256[]', ' , 1,,, 2  ')).toEqual([
+      BigInt(1),
+      BigInt(2),
+    ]);
+  });
+
   it('rejects invalid booleans and bytes', () => {
     expect(() => formatInputValue('bool', 'yes')).toThrow('Invalid boolean');
     expect(() => formatInputValue('bytes', 'not-hex')).toThrow('Invalid bytes');

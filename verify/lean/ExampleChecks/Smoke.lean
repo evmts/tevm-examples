@@ -13,4 +13,16 @@ theorem empty_page_assets_fail : assetsPass [] = false := rfl
 
 example : assetsPass [200, 200] = true := by decide
 
+theorem successful_asset_batches_compose (left right : List Nat)
+    (leftOk : assetsPass left = true) (rightOk : assetsPass right = true) :
+    assetsPass (left ++ right) = true := by
+  obtain ⟨nonempty, passed⟩ := Bool.and_eq_true_iff.mp leftOk
+  have rest := (Bool.and_eq_true_iff.mp rightOk).2
+  cases left with
+  | nil => contradiction
+  | cons head tail =>
+    exact Bool.and_eq_true_iff.mpr ⟨rfl, by rw [List.all_append, passed, rest]; rfl⟩
+
+#print axioms successful_asset_batches_compose
+
 end ExampleChecks
