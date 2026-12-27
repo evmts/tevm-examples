@@ -2,17 +2,26 @@ import { useQuery } from '@tanstack/react-query'
 import { highlight, languages } from 'prismjs'
 import 'prismjs/components/prism-core'
 import 'prismjs/themes/prism.css' //Example style, you can use another
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Editor from 'react-simple-code-editor'
 import { v4 as uuidv4 } from 'uuid'
 import type { MessageResult } from './SolcWorker'
 
-const solcWorkerCompile = (worker: Worker, code: string) => {
+const failedWorkers = new WeakSet<Worker>()
+const startupError = 'Could not start the Solidity compiler. Reload the page to retry.'
+
+export const solcWorkerCompile = (worker: Worker, code: string, signal?: AbortSignal) => {
+	if (failedWorkers.has(worker)) return Promise.reject(new Error(startupError))
 	const id = uuidv4()
 	return new Promise<MessageResult['result']>((resolve, reject) => {
 		const cleanup = () => {
+			signal?.removeEventListener('abort', onAbort)
 			worker.removeEventListener('message', onMessage)
 			worker.removeEventListener('error', onError)
+		}
+		const onAbort = () => {
+			cleanup()
+			reject(new DOMException('Compilation cancelled', 'AbortError'))
 		}
 		const onMessage = ({ data }: MessageEvent<MessageResult>) => {
 			if (data.result.id !== id) return
@@ -23,8 +32,10 @@ const solcWorkerCompile = (worker: Worker, code: string) => {
 		const onError = (event: ErrorEvent) => {
 			event.preventDefault()
 			cleanup()
-			reject(new Error('Could not start the Solidity compiler. Reload the page to retry.'))
+			failedWorkers.add(worker)
+			reject(new Error(startupError))
 		}
+		signal?.addEventListener('abort', onAbort)
 		worker.addEventListener('message', onMessage)
 		worker.addEventListener('error', onError)
 		worker.postMessage({ code, id })
@@ -66,20 +77,29 @@ contract AddNumbers {
 }
 `,
 	)
-	const worker = useMemo(
-		() =>
-			new Worker(new URL('./SolcWorker.ts', import.meta.url), {
-				type: 'module',
-			}),
-		[],
-	)
+	const [worker, setWorker] = useState<Worker>()
+	useEffect(() => {
+		const compiler = new Worker(new URL('./SolcWorker.ts', import.meta.url), { type: 'module' })
+		// Startup can fail before the first query subscribes or between drafts.
+		const onFailure = (event: ErrorEvent) => {
+			event.preventDefault()
+			failedWorkers.add(compiler)
+		}
+		compiler.addEventListener('error', onFailure)
+		setWorker(compiler)
+		return () => {
+			compiler.removeEventListener('error', onFailure)
+			compiler.terminate()
+		}
+	}, [])
 	const {
 		data: artifacts,
 		isLoading,
 		error,
 	} = useQuery<MessageResult['result'], Error>({
 		queryKey: ['artifacts', code],
-		queryFn: () => solcWorkerCompile(worker, code),
+		enabled: Boolean(worker),
+		queryFn: ({ signal }) => solcWorkerCompile(worker!, code, signal),
 		retry: false,
 	})
 
@@ -102,10 +122,8 @@ contract AddNumbers {
 			/>
 			<h3>Tevm compiler</h3>
 			<p>
-				The Tevm compiler will compile the above solidity contract into the following artifacts using{' '}
-				<a href="https://www.npmjs.com/package/@tevm/solc">import("@tevm/solc").solcCompile</a> which is just a typesafe
-				wrapper around <a href="https://docs.soliditylang.org/en/latest/installing-solidity.html">solc</a>. This is the
-				low level compiler used by all tools including hardhat and foundry.
+				The editor runs <a href="https://docs.soliditylang.org/en/latest/installing-solidity.html">Solidity</a> in a
+				browser worker. Edit the contract to see the compiled artifacts or compiler diagnostics below.
 			</p>
 			{error ? (
 				<p role="alert">{error.message || String(error)}</p>

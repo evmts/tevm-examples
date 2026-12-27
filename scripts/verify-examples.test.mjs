@@ -27,7 +27,7 @@ function createRepo(t, appDirs, wiredDirs) {
 			description: `Standalone ${dir} example`,
 			license: 'MIT',
 			repository: { directory: `apps/${dir}` },
-			publishConfig: { access: 'public' },
+			private: true,
 			scripts: Object.fromEntries([...ROOT_SCRIPTS, 'dev'].map((name) => [name, 'true'])),
 			dependencies: { tevm: '^1.0.0' },
 		}

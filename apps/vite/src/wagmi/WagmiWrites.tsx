@@ -1,45 +1,48 @@
-import { type Address, useAccount, useContractRead, useContractWrite, useWaitForTransaction } from 'wagmi'
-import { addresses } from '../addresses'
+import { type Address, useContractRead, useContractWrite, useWaitForTransaction } from 'wagmi'
 import { WagmiMintExample } from '../contracts/WagmiMintExample.sol'
 import { getRandomInt } from '../utils/getRandomInt'
+import { deployment, MintNetwork } from './MintNetwork'
 
-export const WagmiWrites = () => {
-	const { address, isConnected } = useAccount()
+export const WagmiWrites = () => <MintNetwork>{(account) => <Mint account={account} />}</MintNetwork>
 
-	const { data, refetch } = useContractRead({
-		/**
-		 * Spreading in a method will spread abi, address and args
-		 * Hover over balanceOf and click go-to-definition should take you to the method definition in solidity if compiling from solidity
-		 */
-		...WagmiMintExample.read.balanceOf(address as Address),
-		enabled: isConnected,
+function Mint({ account }: { account: Address }) {
+	const balance = useContractRead({
+		...WagmiMintExample.read.balanceOf(account),
+		...deployment,
 	})
 
-	const { writeAsync: writeMint, data: mintData } = useContractWrite({
-		address: addresses[420],
-		/**
-		 * Not calling the function will return abi and address without args
-		 * This is useful for when you want to lazily call the function like in case of useContractWrite
-		 */
-		...WagmiMintExample.write.mint,
+	const mint = useContractWrite({
+		// Calling the helper includes both mint overloads in the ABI.
+		...WagmiMintExample.write.mint(),
+		...deployment,
+		account,
 	})
 
-	useWaitForTransaction({
-		hash: mintData?.hash,
-		onSuccess: (receipt: unknown) => {
-			console.log('minted', receipt)
-			refetch()
-		},
+	const confirmation = useWaitForTransaction({
+		chainId: deployment.chainId,
+		hash: mint.data?.hash,
+		enabled: Boolean(mint.data?.hash),
+		onSuccess: () => void balance.refetch(),
 	})
+
+	const confirming = Boolean(mint.data?.hash) && !confirmation.data && !confirmation.error
+	const pending = mint.isLoading || confirming
+	const error = mint.error ?? confirmation.error
 
 	return (
 		<div>
-			<div>
-				<div>balance: {data?.toString()}</div>
-			</div>
-			<button type="button" onClick={() => writeMint(WagmiMintExample.write.mint(BigInt(getRandomInt())))}>
+			{balance.error ? (
+				<p role="alert">Could not read balance. {balance.error.message}</p>
+			) : (
+				<p>Balance: {balance.data?.toString() ?? 'Loading…'}</p>
+			)}
+			<button type="button" disabled={pending} onClick={() => mint.write({ args: [BigInt(getRandomInt())] })}>
 				Mint
 			</button>
+			{pending && <p role="status">{mint.isLoading ? 'Confirm in your wallet…' : 'Waiting for confirmation…'}</p>}
+			{error && <p role="alert">Mint failed. {error.message}</p>}
+			{confirmation.data?.status === 'reverted' && <p role="alert">Mint reverted.</p>}
+			{confirmation.data?.status === 'success' && <p role="status">Mint confirmed.</p>}
 		</div>
 	)
 }

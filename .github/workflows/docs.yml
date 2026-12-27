@@ -9,10 +9,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'docs/**'
-      - '.github/workflows/docs.yml'
-      - 'pnpm-lock.yaml'
   workflow_dispatch:
 
 permissions:

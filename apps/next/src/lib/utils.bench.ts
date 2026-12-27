@@ -18,3 +18,15 @@ describe(formatInputValue.name, () => {
     formatInputValue('address', address.toLowerCase());
   });
 });
+
+const toggles = Array.from({ length: 128 }, (_, index) => ['true', '0', '1', 'false'][index % 4]).join(',\n')
+const payloads = Array.from({ length: 64 }, (_, index) => `0x${index.toString(16).padStart(64, '0')}`).join(' ')
+
+describe('pasted ABI arrays', () => {
+	bench('mixed boolean toggles', () => {
+		formatInputValue('bool[]', toggles)
+	})
+	bench('64 fixed-width byte strings', () => {
+		formatInputValue('bytes32[]', payloads)
+	})
+})

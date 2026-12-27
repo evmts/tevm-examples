@@ -30,19 +30,19 @@ Zustand stores persist chain selection, transaction history, styles and config i
 
 ### [ARG] Simulated calls and chain selection
 
-The account, caller, arbitrary-call and ABI table views pass form values to the selected memory client and update transaction history. Selection controls can skip balance checks for simulations. Results and reverts are presented to the user. The search field reads the clipboard only on a Paste click. The same address validation runs for typed and pasted values. A denied read leaves the field unchanged.
+The account, caller, arbitrary-call and ABI table views pass form values to the selected memory client and update transaction history. Selection controls can skip balance checks for simulations. Results and reverts are presented to the user. The search field reads the clipboard only on a Paste click. The same address validation runs for typed and pasted values. A denied read leaves the field unchanged. Search submits by click or Enter only after address validation and initialization. Paste and Try with an example are separate actions. Search submits by click or Enter only after address validation and initialization. Paste and Try with an example are separate actions.
 
 | Source | SHA-256 |
 | --- | --- |
 | `apps/next/src/components/core/about.tsx` | `d0318eed6aaa1b985e4e58e7f740b624a3833729c8ea2747e7155d19e64644fd` |
 | `apps/next/src/components/core/account-state.tsx` | `43583b0ecb6a4ad9739ca9818f5ba51b0edcedbf736861f7ff9f647f60ab9ea5` |
 | `apps/next/src/components/core/arbitrary-call.tsx` | `d60b27dad2e194dca2d5e04c788966d20bfbce5adce584afde8abbf36aac9552` |
-| `apps/next/src/components/core/example.tsx` | `3fe5e965585a7184777ffa634ba58d3ccd979aa5edbb795bd1fb92e41ea8cbdb` |
+| `apps/next/src/components/core/example.tsx` | `b58e8797e84a570ef339d3ce77a9e7a9063304a4842c531736ff7ba2e786c3e3` |
 | `apps/next/src/components/core/header.tsx` | `25af6c5e0fbfc51bd3f0dcf86c3e3cb0fa2bd7303377cfa269c99c87e3636722` |
 | `apps/next/src/components/core/interact.tsx` | `691ebe910bdd0b8ee74f1231cdce1203a1fab500bf6acfcaec6ab54cb4197a5a` |
 | `apps/next/src/components/core/interface/index.tsx` | `f206d55f13955de64613d2e7ac4517271bb5db4d12ee40a76c0f2c434770f99f` |
 | `apps/next/src/components/core/interface/table.tsx` | `ca8c80a1a8575b9376e4b3f1c75c1f8a3a517884cfd680577165eeb997e19350` |
-| `apps/next/src/components/core/search-bar.tsx` | `efd5ca569f2ca80825a3322801c584d3c2a5fd4cec479e1523a94091ac624be3` |
+| `apps/next/src/components/core/search-bar.tsx` | `f76db8068e3206a4b7116d753dc6dbbde6bd4462b5846ce8e7b02e7770d09686` |
 | `apps/next/src/components/core/selection/caller.tsx` | `1de5b2f2127edbbc428dde32635094c2d11380e2510b439362e82f55e1477002` |
 | `apps/next/src/components/core/selection/chain.tsx` | `259fed1e3a24a681562aeebbfba1ee9dfbf4c5336a660b374085ad01cdefa8f2` |
 | `apps/next/src/components/core/selection/skip-balance.tsx` | `6717e1e15b842c17d8affcf5f12c0982321c5dc2835cb7547a0629b0e65eedc9` |
@@ -52,22 +52,23 @@ The account, caller, arbitrary-call and ABI table views pass form values to the 
 
 ### [ARG] Browser worker and compiler
 
-SolEditor exchanges source and request IDs with a module worker. SolcWorker parses the message with Zod and compiles Solidity with version 0.8.23. Source size and compilation time are caller-controlled. The editor matches replies by request ID, removes listeners on completion or worker error, and renders compiler output as read-only text.
+SolEditor exchanges source and request IDs with a module worker. SolcWorker parses the message with Zod and compiles a single source offline with the bundled solc 0.8.39 WebAssembly module. The worker disables import callbacks and resets compiler allocations after each request. Source size and compilation time are caller-controlled. The editor matches replies by request ID, removes listeners on completion, cancellation or worker error, and renders compiler output as read-only text. A failed worker rejects subsequent drafts immediately. Switching panels preserves the draft. Unmounting the editor terminates the worker.
 
 | Source | SHA-256 |
 | --- | --- |
-| `apps/vite/src/SolEditor.tsx` | `30f4c033f5505268d8eeefea62d02ff1daf0eb95ecd30c9d9aff4cf49edc092b` |
-| `apps/vite/src/SolcWorker.ts` | `d4f1a46a315b463ee7dfb6980e64f01b50d4617fa653398776850782762028cb` |
+| `apps/vite/src/SolEditor.tsx` | `a43baba10254bfe75c88a1d46e5377b6c607955f8410735160cc4050c93aa450` |
+| `apps/vite/src/SolcWorker.ts` | `7c69adf1582640776a0f998ef4743cfde0abf57dc836f3a9a714a33448c76c99` |
 | `apps/vite/src/hooks/useDebounce.ts` | `1b809c082a0a5c37a25e32bfc72d78a800e70bdcc8b5e327fbbd2b2beeb2cdc1` |
 
 ### [ARG] User-authorized deployment and wallet writes
 
-The Foundry script reads the deployer key from its process environment and broadcasts a deployment. The Wagmi write component calls the connected wallet on a click and refreshes balance after confirmation.
+The Foundry script reads the deployer key from its process environment and broadcasts a deployment. The Wagmi panels mount only for a connected wallet on chain 420. Reads, event subscriptions, writes and receipt checks use that chain. Mint requires a click and is disabled while the wallet or transaction is pending. The balance refreshes after confirmation.
 
 | Source | SHA-256 |
 | --- | --- |
 | `apps/vite/script/Deploy.s.sol` | `135a71f861c3c11bf3f356852811ee6f42397969b08182fa26febcd5c12d75f0` |
-| `apps/vite/src/wagmi/WagmiWrites.tsx` | `9633f9310b4c1cc9e410374a951a3ef018185ae72daf29772e5793aaa32d2d78` |
+| `apps/vite/src/wagmi/MintNetwork.tsx` | `788051a84163c8a39c3417c866985ef3f1101869f5ac8f462bcc455c88a82bdd` |
+| `apps/vite/src/wagmi/WagmiWrites.tsx` | `f41defc4f13e50fce1acd103182dccc687d9b764820379fb2c998ff8217d53e8` |
 
 ### [ARG] Contract state
 
@@ -96,12 +97,12 @@ The Bun, esbuild, Svelte and Vite examples use published TEVM, viem, ethers or W
 | `apps/svelte-ethers/src/addresses.ts` | `918d63df73a86cfe305982074b765270de0d19586e77946f8500096494439ec4` |
 | `apps/svelte-ethers/src/lib/index.js` | `4beec0ade3bea5be651939b305bccf69d48506c74eda0a1a50a0dd6c79c4e91a` |
 | `apps/svelte-ethers/src/routes/+page.svelte` | `65f1fbf9a340d8b226c1d127e76b66dfefbc52adfc4da46ef66c2bfe835166a5` |
-| `apps/vite/src/EthersExample.tsx` | `b39faf414e2de58ba3894f4c4a99b5fa136bbb1e5d7f79cc4ab42994439fc5bd` |
+| `apps/vite/src/EthersExample.tsx` | `ccca7dc23e334e043a99ffaef31e4d795092e899967106a1f91a33c7d57a78bb` |
 | `apps/vite/src/vm/Pure.tsx` | `2356bdb53df783b26d3265f1f61b6cafab103555bc137d83f3c8767ca3f78c1a` |
 | `apps/vite/src/vm/run.ts` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `apps/vite/src/wagmi.ts` | `0c7b09016162255518fa0ca3d0e89e1b200660b060ff28e32d3640b20b6a87a2` |
-| `apps/vite/src/wagmi/WagmiEvents.tsx` | `58f23c1eb103cb8679a20738f7509528e4f92c0e04befbc63d375750fa0c2864` |
-| `apps/vite/src/wagmi/WagmiReads.tsx` | `94a0a72eb2d14cb8616feb14e79227dbc0eb40638f83a9e7133074568030751a` |
+| `apps/vite/src/wagmi/WagmiEvents.tsx` | `252e0d69f1761e9a94993f0ad839096a8bc6739e8a4770012dffed9cacc026ea` |
+| `apps/vite/src/wagmi/WagmiReads.tsx` | `3576d517e6fa1af3c3a59640ed2a2eb6a3727f8a6a262cd85a84e9f27778d9ae` |
 
 ### [FUZZ] Input formatting and serialization
 
@@ -126,12 +127,12 @@ The manifest fuzzer feeds synthetic package, config and README data to the valid
 
 | Source | SHA-256 |
 | --- | --- |
-| `scripts/fuzz.mjs` | `59c011cd100f6d86e0b09ea69881b4e4da296c1531e2550dfa9f705849f472bd` |
-| `scripts/verify-examples.mjs` | `289f158d2f8c221354ac6554a1a3ddaadc080c8d77acaa4fa9f0ccc92286ec61` |
+| `scripts/fuzz.mjs` | `d6a945435f0585c6f1f7fff17ac2931d32b26c352c976c38243962fa50a1a7ea` |
+| `scripts/verify-examples.mjs` | `0ce3a7dd075825ebbe52c40521ad85dc6633a8f79f0061638e5a4b3cec84f857` |
 
 ### [ARG] Build and plugin configuration
 
-Build files import published compilers, load Solidity plugins or define framework transforms. They execute with the build environment’s filesystem permissions. Next exposes the configured Alchemy application key to the browser to support browser RPC. Explorer API keys are read by the server route.
+Build files import published compilers, load Solidity plugins or define framework transforms. They execute with the build environment’s filesystem permissions. Vite reads the installed solc/soljson.js and exposes its browser module to the worker. Next exposes the configured Alchemy application key to the browser to support browser RPC. Explorer API keys are read by the server route.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -145,7 +146,7 @@ Build files import published compilers, load Solidity plugins or define framewor
 | `apps/next/tailwind.config.js` | `5581d3bd8e9767d74b7fb09a9cdb801a6a61a84992366952101f361a273b429b` |
 | `apps/svelte-ethers/svelte.config.js` | `6be95d2db50276c05cb3b4bad4f677645444014cd7cbfad589af72d9d444193a` |
 | `apps/svelte-ethers/vite.config.js` | `a315a79c28f1d61baa8647ca2b6e269575f0a1040e8281eb7cfb8c9867814e51` |
-| `apps/vite/vite.config.ts` | `b46833d0eddbbef6b44af4a946b237dfa8e2c2b4e2df1e13a35fd52d773926d4` |
+| `apps/vite/vite.config.ts` | `050067f91dcd55edcc5122d4519e2bb95febb3a4c96606bfc9d4b084d3316eb1` |
 | `docs/vocs.config.ts` | `8171c174f5a93fff84b5b11eaa386d332b425f7121e39904b96179530446b185` |
 
 ### [ARG] Browser presentation and component state
@@ -205,7 +206,7 @@ Next.js routes and components render React values, update form/table state, and 
 | `apps/next/src/lib/types/providers.ts` | `8a25965e0cc9fc1f454d1f7bf962d2b6198500a0c6b5a09d2b7c832b2e706498` |
 | `apps/next/src/lib/types/templates.ts` | `8243f81845fcf44e86d8886a0c18697fb32f4ab03cb2a0f3cd4f6faef48975a5` |
 | `apps/next/src/lib/types/tx.ts` | `9d96f389cc7b05183b19f81a1ac05c230c9591970ac29d07122d34d4bdd35541` |
-| `apps/vite/src/App.tsx` | `f16c35a5b7ac67be7f458debf8ba4537376365f3d75a894a4a25cd014a8387b3` |
+| `apps/vite/src/App.tsx` | `7ad84a8679bb6abab0be8b7e418c027fe8bfb37e1ef34e66e1c91197d4a9bb6c` |
 | `apps/vite/src/addresses.ts` | `1de19fa18753126774902766e23012c4fc85562b3bcdacbb6e30b8f63f98aa76` |
 | `apps/vite/src/main.tsx` | `58a4682d6ebd68c940dac7876931f4d307a55b1251b09ebe7b786bb6533477fd` |
 | `apps/vite/src/utils/getRandomInt.ts` | `81387b28ca0d39977384e795b0fe9273623fd56c1274b602ad4608797cdf3165` |
@@ -240,13 +241,13 @@ The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX
 | `apps/svelte-ethers/src/app.html` | `cf9def75676380e8251c480f5bf1fd3a2ac91b1ff42b264477881a88943c7200` |
 | `apps/vite/index.html` | `e484a6e14402bdfd588c3984d06ce1d2a921812f9db6b8afe14614118edb33ba` |
 | `docs/src/pages/ecosystem/repo-map.mdx` | `3eb7ce3ad9ad50287d15d199be78280dcd042ba95d2269812d439a25f26d74fd` |
-| `docs/src/pages/getting-started.mdx` | `708e2555df8e5972f1bd59f293dc9d6bbb3d2560c9e0bc609beeca305c1ad1ee` |
+| `docs/src/pages/getting-started.mdx` | `d99162fe11ee60777690d023b11fb7a8e19c0287f044fc9462617ffd33fcbfad` |
 | `docs/src/pages/guides/bun.mdx` | `8021c88708877e76d610bb076bd297d409243ac582e1e80d17f22bdc477ad514` |
 | `docs/src/pages/guides/esbuild.mdx` | `e5ea30a42a1db51f2f11e98c21d45ee5956c1c41ab16ef12d203989034b90c88` |
 | `docs/src/pages/guides/next.mdx` | `7b417f598fad9850c00594bdd5b5ba7199fed2f080824f975459abad9b374258` |
 | `docs/src/pages/guides/solidity-imports.mdx` | `8b2986f599423d9d3ef18be3c54b294c1d3d56b5588fef2361b7fd726cda8a99` |
-| `docs/src/pages/guides/svelte-ethers.mdx` | `d390837aa5230b3803ac5b403562d3d23b388293eb23a34036b139a404cfd608` |
-| `docs/src/pages/guides/vite.mdx` | `588c4499aaca823de1b7d4d420a470fea6e27466e4d1e5f0d961b3ca326b1037` |
+| `docs/src/pages/guides/svelte-ethers.mdx` | `64ed890d7c87cbf50e132906a7dbd005cc57ef63d1183f78c7d3c125501b88d0` |
+| `docs/src/pages/guides/vite.mdx` | `d161c4b29285e7ed7ea471e27443e72d763067e6dc8d460f3d3c33f64d3fdb25` |
 | `docs/src/pages/index.mdx` | `fd02172cbf48c047dd06595a0a4a026906887ec38ace2f85fba4968f72a89996` |
 | `docs/src/pages/reference/bun.mdx` | `e00aec2c01c72dfcb613c906be09d79af2c673969e22c22b341c3db4e9fb5faf` |
 | `docs/src/pages/reference/conventions.mdx` | `864cd1d8f2e12e13863b28429a3ed0326d5eeec386c83be02dbeef64c7395fb5` |
@@ -256,9 +257,9 @@ The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX
 
 ### [ARG] Scheduled repository workflows
 
-Smithers schedules fixed install, build, test, README and release checks as sandbox jobs. These jobs execute repository scripts using the configured sandbox capability.
+Smithers schedules fixed install, build, test, README and private app checks as sandbox jobs. These jobs execute repository scripts using the configured sandbox capability.
 
 | Source | SHA-256 |
 | --- | --- |
-| `.smithers/workflows/deps-rebuild.ts` | `1376d4d5764f2693b60a01192a94c5328b27306ae88f0f12f6923cabc0736cee` |
+| `.smithers/workflows/deps-rebuild.ts` | `f7680e50cfe9bdb40bb22d2b5a05d4eb270b640f8654c0d2d529bcc47e32f90e` |
 | `.smithers/workflows/gardening.ts` | `6d0ade89ba70e0cce6e90b1e9a1604a277b0f49d7da78ca50affc63b860fe30b` |

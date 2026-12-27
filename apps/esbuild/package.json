@@ -1,7 +1,7 @@
 {
 	"name": "@tevm/example-esbuild",
 	"version": "0.0.2",
-	"private": false,
+	"private": true,
 	"description": "esbuild example using Tevm Solidity imports and viem",
 	"license": "MIT",
 	"repository": {
@@ -43,9 +43,5 @@
 		"tsx": "^4.23.16",
 		"typescript": "^6.0.3",
 		"vitest": "^4.1.12"
-	},
-	"publishConfig": {
-		"access": "public",
-		"provenance": true
 	}
 }

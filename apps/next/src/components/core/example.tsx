@@ -25,6 +25,7 @@ const ExampleButton: FC<ExampleButtonProps> = ({ handleAccountSearch }) => {
     // then handle searching its abi to get the interface
     // See `components/core/selection/contract.tsx` for the full implementation
     <Button
+      type="button"
       size={isTablet ? 'default' : 'sm'}
       variant="secondary"
       onClick={() =>

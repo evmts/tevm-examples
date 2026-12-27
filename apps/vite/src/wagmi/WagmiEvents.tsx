@@ -1,48 +1,29 @@
 import { useState } from 'react'
-import { useAccount, useBlockNumber, useContractEvent } from 'wagmi'
-import { addresses } from '../addresses'
+import { useContractEvent } from 'wagmi'
 import { WagmiMintExample } from '../contracts/WagmiMintExample.sol'
+import { stringify } from '../utils/stringify'
+import { deployment, MintNetwork } from './MintNetwork'
 
-export const WagmiEvents = () => {
-	const { address } = useAccount()
+export const WagmiEvents = () => <MintNetwork>{() => <Transfers />}</MintNetwork>
 
-	const { data: blockNumber } = useBlockNumber()
-
-	// TODO add types to TevmContract type
-	const [events, setEvents] = useState<any[]>([])
-
-	/**
-	 * ABI of events can be found at events.Foo
-	 * - Don't call fn and it is an object without args
-	 * - Call fn with args and fromBlock etc. and it returns an object with args
-	 */
-	const transferEvents = WagmiMintExample.events.Transfer({
-		fromBlock: blockNumber && blockNumber - BigInt(1_000),
-		args: {
-			to: address,
-		},
-	})
+function Transfers() {
+	const [events, setEvents] = useState<unknown[]>([])
 
 	useContractEvent({
-		...transferEvents,
-		address: addresses[420],
-		listener: (event: unknown) => {
-			setEvents([...events, event])
-		},
+		...WagmiMintExample.events.Transfer,
+		...deployment,
+		listener: (logs: unknown[]) => setEvents((previous) => [...previous, ...logs]),
 	})
 
+	if (!events.length) return <p role="status">Waiting for transfer events…</p>
 	return (
-		<div>
-			<div style={{ display: 'flex', flexDirection: 'column-reverse' }}>
-				{events.map((event, i) => {
-					return (
-						<div key={i}>
-							<div>Event {i}</div>
-							<div>{JSON.stringify(event)}</div>
-						</div>
-					)
-				})}
-			</div>
+		<div style={{ display: 'flex', flexDirection: 'column-reverse' }}>
+			{events.map((event, i) => (
+				<div key={i}>
+					<div>Event {i + 1}</div>
+					<div>{stringify(event)}</div>
+				</div>
+			))}
 		</div>
 	)
 }

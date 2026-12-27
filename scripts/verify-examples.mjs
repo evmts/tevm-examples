@@ -137,8 +137,11 @@ export function validateExampleManifest(appDirName, pkg, knownAppNames = new Set
 	if (!pkg.repository || typeof pkg.repository !== 'object' || pkg.repository.directory !== `apps/${appDirName}`) {
 		errors.push(`apps/${appDirName}/package.json: repository.directory must equal "apps/${appDirName}"`)
 	}
-	if (pkg.publishConfig?.access !== 'public') {
-		errors.push(`apps/${appDirName}/package.json: publishConfig.access must be "public"`)
+	if (pkg.private !== true) {
+		errors.push(`apps/${appDirName}/package.json: private must be true`)
+	}
+	if (Object.hasOwn(pkg, 'publishConfig')) {
+		errors.push(`apps/${appDirName}/package.json: publishConfig must be omitted`)
 	}
 
 	const scripts = pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {}
@@ -224,14 +227,20 @@ const PNPM_VALUE_FLAGS = new Set([
 // These run scripts outside the app, so its package.json cannot validate them.
 const PNPM_RETARGET_FLAGS = new Set(['--dir', '-C', '--recursive', '-r', '--workspace-root', '-w'])
 
-// Only inspect code in Markdown, leaving requirements such as "Requires pnpm 12" alone.
+// Inspect code and standalone commands, leaving prose such as "Requires pnpm 12" alone.
 function readmeCode(readme) {
 	const code = []
 	const prose = readme.replace(CODE_FENCE, (_match, _fence, body) => {
 		code.push(body)
 		return '\n\n'
 	})
-	for (const [, , span] of prose.matchAll(CODE_SPAN)) code.push(span.replace(/\s+/g, ' '))
+	const plain = prose.replace(CODE_SPAN, (_match, _delimiter, span) => {
+		code.push(span.replace(/\s+/g, ' '))
+		return ''
+	})
+	for (const line of plain.replace(/^(\s*pnpm[ \t]+run)[ \t]*\r?\n/gm, '$1 ').split('\n')) {
+		if (/^\s*(?:\$\s+)?pnpm\s+[-a-zA-Z_]/.test(line)) code.push(line)
+	}
 	return code.join('\n')
 }
 

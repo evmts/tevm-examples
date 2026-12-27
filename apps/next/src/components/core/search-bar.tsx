@@ -38,7 +38,7 @@ const SearchBar: FC<SearchBarProps> = ({
   const [inputValue, setInputValue] = useState<string>(initialAddress ?? '');
   // Whether the targets's address passes the checksum
   const [isValidAddress, setIsValidAddress] =
-    useState<boolean>(!!initialAddress);
+    useState<boolean>(isAddress(initialAddress ?? ''));
 
   // Expand from tablet breakpoint
   const isTablet = useMedia('(min-width: 640px)', false); // sm
@@ -95,9 +95,17 @@ const SearchBar: FC<SearchBarProps> = ({
     push(`${initialAddress ? '' : 'address/'}${address ?? inputValue}`);
   };
 
+  const canSearch = isValidAddress && !fetchingAccount && !initializing && !hydrating;
+
   /* --------------------------------- RENDER --------------------------------- */
   return (
-    <div className="flex w-full flex-col gap-1">
+    <form
+      className="flex w-full flex-col gap-1"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSearch) void handleAccountSearch();
+      }}
+    >
       <Label
         htmlFor="target"
         className="text-md text-secondary-foreground lg:text-lg"
@@ -125,6 +133,7 @@ const SearchBar: FC<SearchBarProps> = ({
         />
         {isTablet ? null : (
           <Button
+            type="button"
             size="sm"
             variant="ghost"
             className="text-secondary-foreground flex items-center gap-2"
@@ -143,8 +152,8 @@ const SearchBar: FC<SearchBarProps> = ({
             <ExampleButton handleAccountSearch={handleAccountSearch} />
             <Button
               size={isTablet ? 'default' : 'sm'}
-              disabled={!isValidAddress || fetchingAccount}
-              onClick={() => handleAccountSearch()}
+              type="submit"
+              disabled={!canSearch}
             >
               Search
             </Button>
@@ -158,7 +167,7 @@ const SearchBar: FC<SearchBarProps> = ({
             ? 'Invalid address'
             : ''}
       </span>
-    </div>
+    </form>
   );
 };
 

@@ -1,7 +1,7 @@
 {
 	"name": "@tevm/example-vite",
 	"version": "0.0.2",
-	"private": false,
+	"private": true,
 	"description": "Vite and React example using Tevm, Wagmi, Ethers, and Solidity imports",
 	"license": "MIT",
 	"repository": {
@@ -82,9 +82,5 @@
 		"vite": "^8.4.4",
 		"vite-plugin-node-polyfills": "^0.28.0",
 		"vitest": "^4.1.12"
-	},
-	"publishConfig": {
-		"access": "public",
-		"provenance": true
 	}
 }
