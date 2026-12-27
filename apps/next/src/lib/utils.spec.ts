@@ -30,4 +30,21 @@ describe(`${formatInputValue.name} array separators`, () => {
   it('treats a comma followed by a space as one separator', () => {
     expect(formatInputValue('uint256[]', '1, 2')).toEqual([BigInt(1), BigInt(2)]);
   });
+
+  it('returns an empty array for delimiter-only input', () => {
+    expect(formatInputValue('uint256[]', ',')).toEqual([]);
+    expect(formatInputValue('uint256[]', ' , ,,\n\t')).toEqual([]);
+  });
+});
+
+describe(`${formatInputValue.name} array precision`, () => {
+  it('keeps adjacent uint256 values above Number.MAX_SAFE_INTEGER distinct', () => {
+    // Expected values are built from strings so the test itself cannot round them.
+    expect(
+      formatInputValue('uint256[]', '9007199254740992,9007199254740993'),
+    ).toEqual([BigInt('9007199254740992'), BigInt('9007199254740993')]);
+    expect(
+      formatInputValue('uint256[]', '9007199254740993,9007199254740994'),
+    ).toEqual([BigInt('9007199254740993'), BigInt('9007199254740994')]);
+  });
 });
