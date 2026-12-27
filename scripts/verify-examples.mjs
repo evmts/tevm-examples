@@ -208,10 +208,71 @@ export function checkTevmRangeConsistency(manifests) {
 	return errors
 }
 
+// Fenced blocks (closed, or running to the end of the file) and inline spans within one paragraph.
+const CODE_FENCE =
+	/^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}|~{3,})[^`\n]*\n([\s\S]*?)(?:^[ \t>]*\1[`~]*[ \t]*$|$(?![\s\S]))/gm
+const CODE_SPAN = /(?<!`)(`+)(?!`)((?:(?!\n\s*\n)[\s\S])*?[^`])\1(?!`)/g
+const PNPM_FILTER_FLAGS = new Set(['--filter', '-F', '--filter-prod'])
+const PNPM_VALUE_FLAGS = new Set([
+	...PNPM_FILTER_FLAGS,
+	'--dir',
+	'-C',
+	'--reporter',
+	'--loglevel',
+	'--workspace-concurrency',
+])
+// These run scripts outside the app, so its package.json cannot validate them.
+const PNPM_RETARGET_FLAGS = new Set(['--dir', '-C', '--recursive', '-r', '--workspace-root', '-w'])
+
+// Only inspect code in Markdown, leaving requirements such as "Requires pnpm 12" alone.
+function readmeCode(readme) {
+	const code = []
+	const prose = readme.replace(CODE_FENCE, (_match, _fence, body) => {
+		code.push(body)
+		return '\n\n'
+	})
+	for (const [, , span] of prose.matchAll(CODE_SPAN)) code.push(span.replace(/\s+/g, ' '))
+	return code.join('\n')
+}
+
+// Recognize simple shell commands in the root scripts and example READMEs without running them.
+function* pnpmCommands(text) {
+	if (typeof text !== 'string') return
+	const lines = text.replace(/\\\r?\n/g, ' ').replace(/(^|[ \t])#.*$/gm, '')
+	for (const command of lines.split(/&&|[\n;|]/)) {
+		const match = command.trim().match(/^(?:\$\s+)?(?:\w+=\S+\s+)*pnpm\s+(.+)$/)
+		if (!match) continue
+		const tokens = match[1].trim().split(/\s+/)
+		const filters = []
+		let explicitRun = false
+		let retargeted = false
+		for (let i = 0; i < tokens.length; i++) {
+			const token = tokens[i]
+			if (token === 'run' && !explicitRun) {
+				explicitRun = true
+			} else if (token.startsWith('-')) {
+				const [flag, inlineValue] = token.split('=')
+				const value = inlineValue ?? (PNPM_VALUE_FLAGS.has(flag) ? tokens[++i] : undefined)
+				if (PNPM_FILTER_FLAGS.has(flag)) filters.push(value?.replace(/^["']|["']$/g, ''))
+				if (PNPM_RETARGET_FLAGS.has(flag)) retargeted = true
+			} else {
+				if (/^[\w:.-]+$/.test(token)) yield { script: token, explicitRun, filters, retargeted }
+				break
+			}
+		}
+	}
+}
+
 /**
  * Validate documented `pnpm <cmd>` invocations and relative Markdown links inside an app README.
  */
-export function validateReadmeCommands(appDirName, readmeContent, scriptsObj, appDirPath) {
+export function validateReadmeCommands(
+	appDirName,
+	readmeContent,
+	scriptsObj,
+	appDirPath,
+	packageName = `@tevm/example-${appDirName}`,
+) {
 	const errors = []
 	if (typeof readmeContent !== 'string' || readmeContent.trim().length === 0) {
 		return [`apps/${appDirName}/README.md: README is empty`]
@@ -219,17 +280,17 @@ export function validateReadmeCommands(appDirName, readmeContent, scriptsObj, ap
 
 	const scripts = scriptsObj && typeof scriptsObj === 'object' ? scriptsObj : {}
 
-	// 1. Check `pnpm <script>` or `pnpm run <script>` commands in fenced shell code blocks or inline code
-	const cmdMatches = readmeContent.matchAll(/`?pnpm\s+(?:run\s+)?([a-zA-Z0-9:_-]+)`?/g)
-	for (const match of cmdMatches) {
-		const cmd = match[1]
-		if (!cmd || cmd.startsWith('-') || PNPM_BUILTINS.has(cmd)) continue
-		if (typeof scripts[cmd] !== 'string') {
-			errors.push(`apps/${appDirName}/README.md: documents "pnpm ${cmd}", which is missing from package.json scripts`)
+	const ownFilters = [packageName, `./apps/${appDirName}`]
+	for (const { script, explicitRun, filters, retargeted } of pnpmCommands(readmeCode(readmeContent))) {
+		if (retargeted || (filters.length && !filters.some((filter) => ownFilters.includes(filter)))) continue
+		if (!explicitRun && PNPM_BUILTINS.has(script)) continue
+		if (typeof scripts[script] !== 'string') {
+			const invocation = `pnpm ${explicitRun ? 'run ' : ''}${script}`
+			errors.push(`apps/${appDirName}/README.md: documents "${invocation}", which is missing from package.json scripts`)
 		}
 	}
 
-	// 2. Check relative Markdown links resolve on disk when appDirPath is supplied
+	// Check relative Markdown links resolve on disk when appDirPath is supplied
 	if (appDirPath) {
 		const linkMatches = readmeContent.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)
 		for (const match of linkMatches) {
@@ -286,7 +347,15 @@ export function validateExampleConfig(appDirName, configFileName, parsedConfig) 
  */
 export function verifyAllExamples(rootDir) {
 	const errors = []
-	const rootPkg = JSON.parse(readFileSync(resolve(rootDir, 'package.json'), 'utf8'))
+	const readManifest = (file) => {
+		try {
+			return JSON.parse(readFileSync(resolve(rootDir, file), 'utf8'))
+		} catch (err) {
+			errors.push(`${file}: failed to parse JSON: ${err.message}`)
+			return undefined
+		}
+	}
+	const rootPkg = readManifest('package.json')
 	const rootReadme = readFileSync(resolve(rootDir, 'README.md'), 'utf8')
 	const appsDir = resolve(rootDir, 'apps')
 
@@ -307,7 +376,8 @@ export function verifyAllExamples(rootDir) {
 			errors.push(`apps/${appDir}: missing package.json`)
 			continue
 		}
-		const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+		const pkg = readManifest(`apps/${appDir}/package.json`)
+		if (pkg === undefined) continue
 		manifests.set(appDir, pkg)
 		if (typeof pkg?.name === 'string') knownNames.add(pkg.name)
 	}
@@ -327,8 +397,9 @@ export function verifyAllExamples(rootDir) {
 
 		// Verify root package.json wires this app into build, test, test:e2e, and typecheck
 		for (const rootScript of ['build', 'test', 'test:e2e', 'typecheck']) {
-			const cmd = rootPkg.scripts?.[rootScript] ?? ''
-			if (!cmd.includes(`--filter ${pkg.name}`)) {
+			if (rootPkg === undefined) continue
+			const cmd = rootPkg?.scripts?.[rootScript]
+			if (!pnpmCommands(cmd).some(({ filters }) => filters.includes(pkg.name))) {
 				errors.push(`package.json: root "${rootScript}" script does not filter "${pkg.name}"`)
 			}
 		}
@@ -344,7 +415,7 @@ export function verifyAllExamples(rootDir) {
 			errors.push(`apps/${appDir}: missing README.md`)
 		} else {
 			const readme = readFileSync(readmePath, 'utf8')
-			errors.push(...validateReadmeCommands(appDir, readme, pkg.scripts, appPath))
+			errors.push(...validateReadmeCommands(appDir, readme, pkg.scripts, appPath, pkg.name))
 		}
 
 		// Verify tsconfig.json or jsconfig.json parses cleanly

@@ -44,32 +44,38 @@ let exited = false
 child.on('exit', () => (exited = true))
 
 const stop = () => {
-	if (exited) return
+	if (exited || !child.pid) return
+	exited = true
 	try {
 		process.kill(-child.pid, 'SIGTERM')
 	} catch {}
 }
 
+// Also clean up on unexpected errors such as an interrupted asset download.
+process.once('exit', stop)
+
 const fail = (message) => {
-	stop()
 	console.error(`smoke: FAIL ${message}\n--- server output ---\n${output}`)
 	process.exit(1)
 }
 
+// One deadline covers startup, retries and stalled requests, including body reads.
+let waitingFor = `${origin}/`
+setTimeout(() => fail(`timed out after ${timeoutMs}ms waiting for ${waitingFor}`), timeoutMs)
+
 const waitForPage = async () => {
-	const deadline = Date.now() + timeoutMs
-	while (Date.now() < deadline) {
+	for (;;) {
 		if (exited) fail(`server exited before serving ${origin}/`)
 		try {
 			const response = await fetch(`${origin}/`)
-			if (response.status === 200) return response.text()
+			if (response.status === 200) return await response.text()
 		} catch {}
 		await new Promise((resolve) => setTimeout(resolve, 250))
 	}
-	fail(`timed out after ${timeoutMs}ms waiting for ${origin}/`)
 }
 
 const html = await waitForPage()
+waitingFor = 'page assets'
 for (const marker of markers) {
 	if (!html.includes(marker)) fail(`page is missing marker ${JSON.stringify(marker)}`)
 }
