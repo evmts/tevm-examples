@@ -7,8 +7,7 @@ description: Using the Tevm Ethers adapter and Solidity imports inside a SvelteK
 
 **Source:** [`apps/svelte-ethers`](https://github.com/evmts/tevm-examples/tree/main/apps/svelte-ethers) · **Package:** `@tevm/example-svelte-ethers`
 
-The smallest full-framework example: SvelteKit, a Solidity import, and `@tevm/ethers` — a drop-in `Contract` that
-takes its types from the compiled Solidity instead of from a hand-written interface.
+This SvelteKit app reads an NFT contract with `@tevm/ethers`. It imports the ABI directly from Solidity.
 
 ## Run it
 
@@ -26,16 +25,25 @@ SvelteKit builds with Vite, so the Vite Tevm plugin is all that is needed:
 ```js [vite.config.js]
 import { sveltekit } from '@sveltejs/kit/vite'
 import { vitePluginTevm } from '@tevm/vite-plugin'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  build: {
+    target: 'esnext',
+  },
   plugins: [sveltekit(), vitePluginTevm({})],
+  test: {
+    include: ['src/**/*.{test,spec}.{js,ts}'],
+  },
 })
 ```
 
 `src/solidity.d.ts` declares the `*.sol` module shape so `svelte-check` and plain `tsc` accept the import.
 
 ## The page
+
+The page displays all three results together after a successful read. If a request fails, the last successful
+values remain visible and the button changes to Retry. The example below omits the styles.
 
 ```svelte [src/routes/+page.svelte]
 <script>
@@ -59,39 +67,64 @@ const provider = new JsonRpcProvider(
 )
 const ethersContract = new Contract(addresses[1], EthersMintExample.abi, provider)
 
-onMount(async () => {
-  totalSupply.set(await ethersContract.totalSupply())
-  ownerOf.set(await ethersContract.ownerOf(tokenId))
-  if ($ownerOf?.toString()) {
-    balanceOf.set(await ethersContract.balanceOf($ownerOf?.toString()))
+let loading = true
+let failed = false
+
+async function refresh() {
+  loading = true
+  failed = false
+  try {
+    const supply = await ethersContract.totalSupply()
+    const owner = await ethersContract.ownerOf(tokenId)
+    const balance = await ethersContract.balanceOf(owner)
+    totalSupply.set(supply.toString())
+    ownerOf.set(owner.toString())
+    balanceOf.set(balance.toString())
+  } catch {
+    failed = true
+  } finally {
+    loading = false
   }
-})
+}
+
+onMount(() => { void refresh() })
 </script>
 
-<h1>Welcome to SvelteKit</h1>
-<div>
-  <h3>totalSupply():</h3>
-  <div>{$totalSupply?.toString()}</div>
-  <h3>ownerOf():</h3>
-  <div>{$ownerOf?.toString()}</div>
-  <h3>balanceOf($address):</h3>
-  <div>{$balanceOf?.toString()}</div>
-</div>
+<svelte:head><title>Tevm · SvelteKit contract reader</title></svelte:head>
+
+<main>
+  <p class="eyebrow">Tevm / SvelteKit + ethers</p>
+  <h1>Token #{tokenId.toString()}</h1>
+  <p>Read the mint contract on Ethereum mainnet.</p>
+  <code>{addresses[1]}</code>
+  <dl>
+    <dt>totalSupply():</dt><dd>{$totalSupply || '—'}</dd>
+    <dt>ownerOf(1):</dt><dd>{$ownerOf || '—'}</dd>
+    <dt>balanceOf(owner):</dt><dd>{$balanceOf || '—'}</dd>
+  </dl>
+  <div role="status">
+    {#if loading}
+      Reading contract…
+    {:else if failed}
+      Could not read the contract. Check your RPC connection and try again.
+    {:else}
+      All three reads completed.
+    {/if}
+  </div>
+  <button type="button" disabled={loading} on:click={refresh}>{failed ? 'Retry' : 'Refresh'}</button>
+</main>
 ```
 
 ## Why `Contract` from `@tevm/ethers`
 
-`@tevm/ethers` re-exports Ethers' `Contract` with the call signatures inferred from the ABI you pass. Because the ABI
-here comes from a Solidity import, `ethersContract.ownerOf(tokenId)` is checked end to end:
-call it with a `string` instead of a `bigint`, or misspell the method, and the build fails. Plain
-`ethers.Contract` types every method as `any`.
-
-Everything else — providers, signers, `BigInt` handling, event listeners — is unchanged Ethers v6.
+`@tevm/ethers` infers call signatures from a typed ABI. The example passes `EthersMintExample.abi` to the
+contract constructor and calls `ownerOf` with a bigint token ID. The fallback declaration in `src/solidity.d.ts`
+uses the general `Abi` type, so it cannot catch every misspelled method or incorrect argument.
 
 The checked-in default uses a public Ethereum mainnet endpoint. Set `VITE_RPC_URL` to use your own provider and avoid
 public endpoint rate limits.
 
 :::note
-All work happens in `onMount`. The provider call is browser-only; doing it at module scope would run it during SSR
-where the ethers provider has no network to reach.
+The component creates the provider and contract during initialization. The first read starts in `onMount`,
+which runs in the browser. Refresh and Retry call the same `refresh` function.
 :::

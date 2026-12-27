@@ -39,7 +39,8 @@ export function App() {
 			</div>
 			<section aria-labelledby="lab-heading">
 				<h2 id="lab-heading">{selectedComponent}</h2>
-				{components[selectedComponent]}
+				<div hidden={selectedComponent !== 'editor'}>{components.editor}</div>
+				{selectedComponent !== 'editor' && components[selectedComponent]}
 			</section>
 		</main>
 	)

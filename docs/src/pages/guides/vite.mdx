@@ -12,30 +12,50 @@ an in-browser Solidity editor that compiles with solc in a Web Worker.
 
 ## Run it
 
-Foundry is optional. The Vite build compiles Solidity with the `solc` npm package; install Foundry only to run
-`build:contracts` or the deploy scripts.
+From the workspace root, start the editor with Node.js and pnpm.
 
 ```bash
 pnpm install
-cp apps/vite/example.env apps/vite/.env
-pnpm --filter @tevm/example-vite build:contracts   # forge build
-pnpm --filter @tevm/example-vite dev               # vite, http://localhost:5173
+pnpm --filter @tevm/example-vite dev   # http://localhost:5173
 ```
 
-To develop against a local fork instead of public RPC endpoints:
+The Vite build uses the `solc` npm package. If you also want to compile with Foundry, install it and run
+`pnpm --filter @tevm/example-vite build:contracts`. The deployment and Anvil scripts also require Foundry.
 
-```bash
-pnpm --filter @tevm/example-vite anvil
-```
+## Configure the contract examples
+
+Optimism Goerli (chain ID `420`) has shut down. To use the contract examples, set `VITE_RPC_URL_420` in
+`apps/vite/.env.local` to a compatible network you control with chain ID `420`. Check that `addresses[420]`
+in `src/addresses.ts` points to your deployed contract, then restart Vite. Both Wagmi and Ethers use this
+URL. Vite exposes `VITE_*` values in the browser, so keep secrets out of these settings.
+
+The Reads, Writes and Events panels wait for a connected wallet on the configured chain. Mint asks for wallet
+approval and can spend gas. The Ethers panel only reads a balance and does not require a wallet.
 
 ## Vite configuration
 
 ```ts [vite.config.ts]
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { vitePluginTevm } from '@tevm/vite-plugin'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import vitePluginWasm from 'vite-plugin-wasm'
+
+// soljson exposes Module only to CommonJS in Node. Export the same bundled
+// WebAssembly compiler to browser workers without the Node-only remote loader.
+const browserSolc = () => ({
+  name: 'browser-solc',
+  resolveId(id: string) {
+    if (id === 'virtual:soljson') return '\0virtual:soljson'
+  },
+  load(id: string) {
+    if (id !== '\0virtual:soljson') return
+    const path = createRequire(import.meta.url).resolve('solc/soljson.js')
+    return `const process = undefined;\n${readFileSync(path, 'utf8')}\nexport default Module;`
+  },
+})
 
 export default defineConfig({
   define: {
@@ -47,7 +67,9 @@ export default defineConfig({
       external: ['@safe-globalThis/safe-apps-provider', '@safe-globalThis/safe-apps-sdk'],
     },
   },
+  worker: { plugins: () => [browserSolc()] },
   plugins: [
+    browserSolc(),
     nodePolyfills({
       globals: {
         process: true,
@@ -66,8 +88,9 @@ Why each non-obvious plugin is there:
 
 - **`nodePolyfills`** — parts of the wallet-connector stack still expect `Buffer`, `process`, and `global` in the
   browser.
-- **`vitePluginWasm`** — solc is compiled to WebAssembly; the in-browser editor needs top-level `await` on a wasm
-  import, which requires `build.target: 'esnext'`.
+- **`browserSolc`** exposes the installed `solc/soljson.js` compiler to the editor worker in development and
+  production. The worker compiles one self-contained source offline. It cannot fetch imports or switch versions.
+- **`vitePluginWasm`** enables WebAssembly module imports in Vite. The editor's compiler already includes its WebAssembly binary.
 - **`as any` on `vitePluginTevm`** — the plugin is typed against the Vite version it was published with. When the app
   runs a newer Vite major, the structural `Plugin` types disagree even though the runtime contract is unchanged.
 
@@ -89,27 +112,24 @@ with `forge config --json`, and Foundry 1.31 removed that flag, so the build fai
 
 ## Wagmi + Solidity imports
 
-The payoff of compiling Solidity at build time is that a Wagmi hook needs no ABI import and no hand-written types:
+The Solidity import supplies the ABI and arguments. The shared `deployment` object provides the contract address
+and chain ID. This excerpt shows two of the five reads.
 
 ```tsx [src/wagmi/WagmiReads.tsx]
-import { type Address, useAccount, useContractRead } from 'wagmi'
-import { addresses } from '../addresses'
+import { type Address, useContractRead } from 'wagmi'
 import { WagmiMintExample } from '../contracts/WagmiMintExample.sol'
+import { deployment, MintNetwork } from './MintNetwork'
 
-export const WagmiReads = () => {
-  const { address, isConnected } = useAccount()
+export const WagmiReads = () => <MintNetwork>{(account) => <Reads address={account} />}</MintNetwork>
 
+function Reads({ address }: { address: Address }) {
   const { data: balance } = useContractRead({
-    // Spreading a method spreads abi, functionName and args.
-    // Go-to-definition on `balanceOf` jumps into the Solidity source.
-    ...WagmiMintExample.read.balanceOf(address as Address),
-    address: addresses[420],
-    enabled: isConnected,
+    ...WagmiMintExample.read.balanceOf(address),
+    ...deployment,
   })
   const { data: totalSupply } = useContractRead({
     ...WagmiMintExample.read.totalSupply(),
-    address: addresses[420],
-    enabled: isConnected,
+    ...deployment,
   })
 
   return (
@@ -137,29 +157,29 @@ import { JsonRpcProvider } from 'ethers'
 import { addresses } from './addresses'
 import { WagmiMintExample } from './contracts/WagmiMintExample.sol'
 
-const getBalance = async () => {
-  const provider = new JsonRpcProvider('https://goerli.optimism.io', 420)
-  const c = new Contract(addresses[420], WagmiMintExample.abi, provider)
-  return c.balanceOf(addresses[420])
+const getBalance = async (url: string) => {
+  const provider = new JsonRpcProvider(url, 420)
+  try {
+    const contract = new Contract(addresses[420], WagmiMintExample.abi, provider)
+    return await contract.balanceOf(addresses[420])
+  } finally {
+    provider.destroy()
+  }
 }
 
 export const EthersExample = () => {
-  const { error, isLoading, data } = useQuery(['ethers.Contract().balanceOf'], getBalance)
+  const url = import.meta.env.VITE_RPC_URL_420?.trim()
+  const { error, isLoading, data } = useQuery(['ethers.Contract().balanceOf', url], () => getBalance(url), {
+    enabled: Boolean(url),
+    retry: false,
+  })
 
-  if (isLoading) return <div>loading balance...</div>
-  if (error) {
-    console.error(error)
-    return <div>error loading balance</div>
-  }
+  if (!url) return <div role="status">Set VITE_RPC_URL_420 to read a balance on chain 420.</div>
+  if (isLoading) return <div role="status">Loading balance…</div>
+  if (error) return <div role="alert">Could not load balance. Check VITE_RPC_URL_420.</div>
   return <div>{data?.toString()}</div>
 }
 ```
-
-:::warning
-This app targets Optimism Goerli (chain id `420`), which has been shut down. The code is a valid demonstration of the
-APIs, but the reads will not resolve against a live endpoint — point `addresses` and the provider at a chain you
-actually run.
-:::
 
 ## What else is in there
 

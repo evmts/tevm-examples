@@ -69,8 +69,7 @@ pnpm --filter @tevm/example-svelte-ethers dev
 
 ## Installing Tevm in your own project
 
-The examples track the `1.0.0-next` line. The meta-package plus whichever bundler plugin matches your toolchain is
-all you need:
+Start with the Tevm package, viem and the TypeScript plugin.
 
 ```bash
 pnpm add tevm viem
@@ -85,15 +84,15 @@ pnpm add -D @tevm/esbuild-plugin  # esbuild
 pnpm add -D @tevm/vite-plugin     # Vite / SvelteKit
 ```
 
-The exact ranges the examples pin are:
+The app manifests use the following versions for these packages. Each app includes only the entries it needs.
 
 ```json
 {
   "dependencies": {
-    "@tevm/contract": "^1.0.0-next.149",
+    "@tevm/contract": "^1.0.1",
     "@tevm/ethers": "^1.0.0-next.148",
     "@tevm/jsonrpc": "^1.0.0-next.148",
-    "viem": "~2.37.13"
+    "viem": "2.46.0"
   },
   "devDependencies": {
     "@tevm/bun-plugin": "^1.0.0-next.148",
@@ -106,14 +105,13 @@ The exact ranges the examples pin are:
 ```
 
 :::note
-`tevm` is declared as a **peer dependency** (`"tevm": "^1.0.0-next.149"`) in the apps that consume it, and satisfied by a
-dev dependency. That mirrors how a real integration would depend on Tevm and keeps the smoke test honest.
+`tevm` is declared as a **peer dependency** (`"tevm": "^1.0.0-next.149"`) in the Bun, Next, SvelteKit and Vite examples, and satisfied by a dev dependency. The esbuild example uses only the dev dependency. That mirrors how a real integration would depend on Tevm and keeps the smoke test honest.
 :::
 
 ## First program
 
-This is the complete `apps/bun` entry point — no elisions. It forks a live chain into an in-memory EVM and reads an
-ERC20 balance.
+This standalone variation of [the Bun example](https://github.com/evmts/tevm-examples/blob/main/apps/bun/readContract.ts)
+reads a USDC balance. Set `RPC_URL` to an Ethereum mainnet endpoint or use a local mainnet fork on port 8545.
 
 ```ts
 import { http } from '@tevm/jsonrpc'
