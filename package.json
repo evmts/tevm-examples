@@ -8,10 +8,6 @@
 	"engines": {
 		"node": "^26.15.1"
 	},
-	"publishConfig": {
-		"access": "public",
-		"provenance": true
-	},
 	"scripts": {
 		"bench": "node scripts/bench-validation.mjs && pnpm --filter @tevm/example-next bench && pnpm --filter @tevm/example-vite bench",
 		"build": "pnpm --filter @tevm/example-bun build && pnpm --filter @tevm/example-esbuild build && pnpm --filter @tevm/example-next build && pnpm --filter @tevm/example-svelte-ethers build && pnpm --filter @tevm/example-vite build",
@@ -20,7 +16,6 @@
 		"docs:dev": "pnpm --filter @tevm/examples-docs dev",
 		"docs:preview": "pnpm --filter @tevm/examples-docs preview",
 		"lint": "biome lint .",
-		"release": "changeset publish",
 		"test": "node --test scripts/validation.test.mjs scripts/workspace.test.mjs && pnpm --filter @tevm/example-bun test && pnpm --filter @tevm/example-esbuild test && pnpm --filter @tevm/example-next test && pnpm --filter @tevm/example-svelte-ethers test && pnpm --filter @tevm/example-vite test",
 		"test:e2e": "pnpm --filter @tevm/example-bun test:e2e && pnpm --filter @tevm/example-esbuild test:e2e && pnpm --filter @tevm/example-next test:e2e && pnpm --filter @tevm/example-svelte-ethers test:e2e && pnpm --filter @tevm/example-vite test:e2e",
 		"test:fuzz": "node --test scripts/validation.property.test.mjs && node scripts/fuzz.mjs && pnpm --filter @tevm/example-next exec vitest run src/lib/utils.fuzz.spec.ts && pnpm --filter @tevm/example-vite exec vitest run src/utils/stringify.fuzz.spec.ts",

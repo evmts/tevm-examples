@@ -79,7 +79,7 @@ function makeValidManifest(dirName) {
 			url: 'git+https://github.com/evmts/tevm-examples.git',
 			directory: `apps/${dirName}`,
 		},
-		publishConfig: { access: 'public', provenance: true },
+		private: true,
 		scripts: {
 			build: 'vite build',
 			dev: 'vite',

@@ -13,7 +13,7 @@ Standalone example applications and published-package integration smoke tests fo
 
 ## Non-Negotiable Invariants
 
-1. **Published-Package Policy (No Workspace Links):** Example apps must install `@tevm/*` and `tevm` from npm using caret ranges—never `workspace:*` or cross-app workspace dependencies—so this repo remains a faithful consumer smoke test.
+1. **Published-Package Policy (No Workspace Links):** Keep all example apps private and omit `publishConfig`. Example apps must install `@tevm/*` and `tevm` from npm using caret ranges—never `workspace:*` or cross-app workspace dependencies—so this repo remains a faithful consumer smoke test.
 2. **Every Example Is Complete & Wired:** Every app under `apps/` must declare `build`, `dev`, `test`, `test:e2e`, and `typecheck` scripts, be wired into root `package.json` scripts, carry a `README.md` whose documented `pnpm` commands and relative links resolve cleanly, and pass `pnpm verify:examples`.
 3. **Offline E2E Reproducibility:** Every app's `test:e2e` must pass offline without external RPC credentials (RPC-backed tests gate on `RPC_URL` / `RPC_URL_MAINNET`).
 4. **Strict Formatting & Linting:** All workspace files must pass `pnpm lint` (Biome: tabs, single quotes, trailing commas, semicolons as needed).

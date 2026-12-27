@@ -127,8 +127,8 @@ The manifest fuzzer feeds synthetic package, config and README data to the valid
 
 | Source | SHA-256 |
 | --- | --- |
-| `scripts/fuzz.mjs` | `59c011cd100f6d86e0b09ea69881b4e4da296c1531e2550dfa9f705849f472bd` |
-| `scripts/verify-examples.mjs` | `f9b230e191c863412ae5fad9cc6e4f1fa291f180e15509ff5a568411add06ba6` |
+| `scripts/fuzz.mjs` | `d6a945435f0585c6f1f7fff17ac2931d32b26c352c976c38243962fa50a1a7ea` |
+| `scripts/verify-examples.mjs` | `7cc0f9f6dcfc8f6b0683b5fd669ffc1a442285500089afef79509fc6d9c00c3a` |
 
 ### [ARG] Build and plugin configuration
 
@@ -257,9 +257,9 @@ The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX
 
 ### [ARG] Scheduled repository workflows
 
-Smithers schedules fixed install, build, test, README and release checks as sandbox jobs. These jobs execute repository scripts using the configured sandbox capability.
+Smithers schedules fixed install, build, test, README and private app checks as sandbox jobs. These jobs execute repository scripts using the configured sandbox capability.
 
 | Source | SHA-256 |
 | --- | --- |
-| `.smithers/workflows/deps-rebuild.ts` | `1376d4d5764f2693b60a01192a94c5328b27306ae88f0f12f6923cabc0736cee` |
+| `.smithers/workflows/deps-rebuild.ts` | `f7680e50cfe9bdb40bb22d2b5a05d4eb270b640f8654c0d2d529bcc47e32f90e` |
 | `.smithers/workflows/gardening.ts` | `6d0ade89ba70e0cce6e90b1e9a1604a277b0f49d7da78ca50affc63b860fe30b` |

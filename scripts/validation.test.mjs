@@ -151,7 +151,7 @@ const manifest = (extra = {}) => ({
 	description: 'Sample web application',
 	license: 'MIT',
 	repository: { directory: 'apps/web' },
-	publishConfig: { access: 'public' },
+	private: true,
 	scripts,
 	dependencies: { tevm: '^1' },
 	...extra,
@@ -170,7 +170,7 @@ describe('manifest diagnostics', () => {
 			description: 'short',
 			license: 'ISC',
 			repository: null,
-			publishConfig: {},
+			private: false,
 			scripts: { ...scripts, build: '' },
 			dependencies: {},
 		})
@@ -181,7 +181,7 @@ describe('manifest diagnostics', () => {
 			'description',
 			'license',
 			'repository.directory',
-			'publishConfig.access',
+			'private must be true',
 			'missing required script "build"',
 			'must depend',
 		].entries())
@@ -200,10 +200,16 @@ describe('manifest diagnostics', () => {
 			message('repository.directory must equal "apps/web"'),
 		])
 	})
-	it('a private workspace package cannot replace the public access setting', () => {
-		assert.deepEqual(check({ private: true, publishConfig: { access: 'restricted' } }), [
-			message('publishConfig.access must be "public"'),
-		])
+	it('requires the boolean private flag even when no publish configuration is present', () => {
+		for (const value of [undefined, false, 'true', 1]) {
+			assert.deepEqual(check({ private: value }), [message('private must be true')])
+		}
+	})
+
+	it('rejects publication settings on a private example', () => {
+		for (const publishConfig of [{ access: 'public' }, { access: 'restricted' }, {}]) {
+			assert.deepEqual(check({ publishConfig }), [message('publishConfig must be omitted')])
+		}
 	})
 	it('an optional TEVM consumer can satisfy the dependency requirement by itself', () => {
 		assert.deepEqual(check({ dependencies: undefined, optionalDependencies: { '@tevm/common': '^0.1' } }), [])

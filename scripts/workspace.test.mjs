@@ -30,7 +30,7 @@ function workspace(t, dirs = ['web']) {
 			description: 'An example application',
 			license: 'MIT',
 			repository: { directory: `apps/${name}` },
-			publishConfig: { access: 'public' },
+			private: true,
 			scripts: Object.fromEntries([...wired, 'dev'].map((task) => [task, `run ${task}`])),
 			dependencies: { tevm: '^1' },
 			...extra,

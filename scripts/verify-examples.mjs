@@ -137,8 +137,11 @@ export function validateExampleManifest(appDirName, pkg, knownAppNames = new Set
 	if (!pkg.repository || typeof pkg.repository !== 'object' || pkg.repository.directory !== `apps/${appDirName}`) {
 		errors.push(`apps/${appDirName}/package.json: repository.directory must equal "apps/${appDirName}"`)
 	}
-	if (pkg.publishConfig?.access !== 'public') {
-		errors.push(`apps/${appDirName}/package.json: publishConfig.access must be "public"`)
+	if (pkg.private !== true) {
+		errors.push(`apps/${appDirName}/package.json: private must be true`)
+	}
+	if (Object.hasOwn(pkg, 'publishConfig')) {
+		errors.push(`apps/${appDirName}/package.json: publishConfig must be omitted`)
 	}
 
 	const scripts = pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {}

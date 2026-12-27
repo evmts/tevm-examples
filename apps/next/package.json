@@ -1,7 +1,7 @@
 {
 	"name": "@tevm/example-next",
 	"version": "0.0.2",
-	"private": false,
+	"private": true,
 	"description": "Next.js App Router example using a Tevm memory client",
 	"license": "MIT",
 	"repository": {
@@ -77,9 +77,5 @@
 	},
 	"peerDependencies": {
 		"tevm": "^1.0.0-next.149"
-	},
-	"publishConfig": {
-		"access": "public",
-		"provenance": true
 	}
 }

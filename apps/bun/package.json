@@ -1,7 +1,7 @@
 {
   "name": "@tevm/example-bun",
   "version": "0.0.2",
-  "private": false,
+  "private": true,
   "description": "Bun example using Tevm Solidity imports and a forked memory client",
   "license": "MIT",
   "repository": {
@@ -39,9 +39,5 @@
   },
   "peerDependencies": {
     "tevm": "^1.0.0-next.149"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   }
 }

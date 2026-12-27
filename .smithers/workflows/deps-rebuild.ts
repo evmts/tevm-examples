@@ -18,11 +18,11 @@ const depsBuildAndE2e = CiJob.make('deps-build-and-e2e', {
 	],
 })
 
-const oidcAndDocsHygiene = CiJob.make('oidc-and-docs-hygiene', {
+const privacyAndDocsHygiene = CiJob.make('privacy-and-docs-hygiene', {
 	steps: [
 		{
-			name: 'verify-oidc-and-links',
-			run: 'test -s .github/workflows/release.yml && grep -q "id-token: write" .github/workflows/release.yml && ! grep -q "registry-url:" .github/workflows/release.yml && ! grep -q "NPM_TOKEN" .github/workflows/release.yml && ! grep -rn "utils.tevm.sh" docs/ README.md',
+			name: 'verify-privacy-and-links',
+			run: 'node scripts/verify-examples.mjs && test ! -e .github/workflows/release.yml && ! grep -rn "utils.tevm.sh" docs/ README.md',
 			timeoutSeconds: 60,
 		},
 		{
@@ -35,7 +35,7 @@ const oidcAndDocsHygiene = CiJob.make('oidc-and-docs-hygiene', {
 
 export default Flow.make('deps-rebuild', {
 	description:
-		'Daily @tevm/* and viem dependency rebuild, 5-app E2E smoke, OIDC release workflow guard, and docs build check for evmts/tevm-examples.',
+		'Daily @tevm/* and viem dependency rebuild, 5-app E2E smoke, private app checks, and docs build check for evmts/tevm-examples.',
 	capabilities: ['sandbox:job'],
 	modelInvocable: true,
 	payload: {
@@ -47,11 +47,11 @@ export default Flow.make('deps-rebuild', {
 	},
 	success: Schema.Struct({
 		depsBuildAndE2e: CiJob.Result,
-		oidcAndDocsHygiene: CiJob.Result,
+		privacyAndDocsHygiene: CiJob.Result,
 	}),
 	body: (target) =>
 		Node.all({
 			depsBuildAndE2e: depsBuildAndE2e.call(target),
-			oidcAndDocsHygiene: oidcAndDocsHygiene.call(target),
+			privacyAndDocsHygiene: privacyAndDocsHygiene.call(target),
 		}),
 })

@@ -93,8 +93,9 @@ dependency for local validation. No app depends on another workspace package.
 
 ## Releases
 
-Changesets records release intent. Merges to `main` run the full lint, typecheck, build, test, and docs gates before
-the release action publishes the five `@tevm/example-*` packages with npm provenance. The docs workspace remains private.
+All five `@tevm/example-*` apps, the root workspace and the docs workspace are private. Run the examples from this
+repository. They consume packages from npm, and CI checks the apps and builds the documentation on every push to `main`.
+The example apps have no npm release workflow.
 
 `apps/mud` was removed in November 2026: MUD is no longer maintained and `@tevm/mud` was archived without an npm
 release. Its last version remains in the Git history.

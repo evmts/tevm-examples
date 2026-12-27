@@ -16,7 +16,7 @@ const base = {
 	version: '1.0.0',
 	description: 'Example application',
 	license: 'MIT',
-	publishConfig: { access: 'public' },
+	private: true,
 	repository: { directory: 'apps/a' },
 	scripts: Object.fromEntries(tasks.map((t) => [t, 'tool'])),
 }
