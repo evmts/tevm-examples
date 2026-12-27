@@ -31,6 +31,22 @@ test('reads the minted balance from in-memory contract storage', async () => {
 	expect(await readContract(options)).toBe(BigInt(1))
 })
 
+test('reads an exact balance above the safe integer range from offline contract bytecode', async () => {
+	const memory = createMemoryClient()
+	const holderHex = '11'.repeat(20)
+	const account = `0x${holderHex}` as const
+	const address = `0x${'22'.repeat(20)}` as const
+	const amount = BigInt(Number.MAX_SAFE_INTEGER) + BigInt(2)
+	const amountHex = amount.toString(16).padStart(14, '0')
+	// Returns `amount` when the balanceOf argument is the holder, and zero for any other account:
+	// mstore(0, mul(amount, eq(holder, calldataload(4)))) return(0, 32)
+	const deployedBytecode = `0x60043573${holderHex}1466${amountHex}0260005260206000f3` as const
+	const fixture = await memory.tevmSetAccount({ address, deployedBytecode })
+	expect(fixture.errors).toBeUndefined()
+	expect(await readContract({ client: memory, address, account })).toBe(amount)
+	expect(await readContract({ client: memory, address, account: address })).toBe(BigInt(0))
+})
+
 if (process.env.RPC_URL) {
 	test('reads the configured fork', async () => {
 		expect(await readContract()).toBe(BigInt(1))

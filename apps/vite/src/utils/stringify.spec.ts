@@ -15,4 +15,9 @@ describe(stringify.name, () => {
 			),
 		).toBe('{"amount":"420 wei"}')
 	})
+
+	it('keeps every digit of a nested negative bigint when indenting', () => {
+		const value = { transfer: { delta: BigInt('-9007199254740993') } }
+		expect(stringify(value, null, 2)).toBe('{\n  "transfer": {\n    "delta": "-9007199254740993"\n  }\n}')
+	})
 })
