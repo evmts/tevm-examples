@@ -1,10 +1,10 @@
 <script>
 import { Contract } from '@tevm/ethers'
-import { JsonRpcProvider } from 'ethers'
 import { onMount } from 'svelte'
 import { writable } from 'svelte/store'
 import { addresses } from '../addresses'
 import { EthersMintExample } from '../contracts/EthersMintExample.sol'
+import { resolveRpcUrl, withProvider } from '../lib/rpc.js'
 
 // Create stores for all reactive variables
 const totalSupply = writable('')
@@ -13,22 +13,25 @@ const balanceOf = writable('')
 
 const tokenId = BigInt(1)
 
-const provider = new JsonRpcProvider(
-	import.meta.env.VITE_RPC_URL ?? 'https://ethereum-rpc.publicnode.com',
-	1,
-)
-const ethersContract = new Contract(addresses[1], EthersMintExample.abi, provider)
+const rpcUrl = resolveRpcUrl(import.meta.env.VITE_RPC_URL)
 
 let loading = true
 let failed = false
+let cancelRead = () => {}
 
 async function refresh() {
 	loading = true
 	failed = false
 	try {
-		const supply = await ethersContract.totalSupply()
-		const owner = await ethersContract.ownerOf(tokenId)
-		const balance = await ethersContract.balanceOf(owner)
+		const attempt = withProvider(rpcUrl, async (provider) => {
+			const ethersContract = new Contract(addresses[1], EthersMintExample.abi, provider)
+			const supply = await ethersContract.totalSupply()
+			const owner = await ethersContract.ownerOf(tokenId)
+			const balance = await ethersContract.balanceOf(owner)
+			return { supply, owner, balance }
+		})
+		cancelRead = attempt.destroy
+		const { supply, owner, balance } = await attempt.result
 		totalSupply.set(supply.toString())
 		ownerOf.set(owner.toString())
 		balanceOf.set(balance.toString())
@@ -39,7 +42,10 @@ async function refresh() {
 	}
 }
 
-onMount(() => { void refresh() })
+onMount(() => {
+	void refresh()
+	return () => cancelRead()
+})
 </script>
 
 <svelte:head><title>Tevm · SvelteKit contract reader</title></svelte:head>
