@@ -106,6 +106,8 @@ release. Its last version remains in the Git history.
 
 ## Tested behavior
 
+The mutation runner accepts `--seed 0` and prints `seed=0x0`. It rejects `--seed 4294967296` instead of wrapping it to zero.
+
 The [command tests](scripts/verify-examples.test.mjs) check filtered pnpm commands in example READMEs. The [HTTP tests](scripts/smoke-http.test.mjs) run the smoke harness against a local page and asset.
 
 The [example validator tests](scripts/validation.test.mjs) check how the workspace reads JSON with comments. A line comment can end at a carriage return or at the end of the file. The [property tests](scripts/validation.property.test.mjs) check that adding comments between nested objects cannot hide a missing comma.
