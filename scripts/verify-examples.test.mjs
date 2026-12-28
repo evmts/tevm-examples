@@ -113,3 +113,16 @@ test('a broken root manifest still allows app validation', (t) => {
 	assert.equal(report.errors.length, 1)
 	assert.match(report.errors[0], /^package.json: failed to parse JSON:/)
 })
+
+test('report the exact seed used to run the example mutations', () => {
+	const run = (seed) =>
+		spawnSync(process.execPath, ['scripts/fuzz.mjs', '--trials', '1', '--seed', seed], {
+			encoding: 'utf8',
+		})
+	const wrapped = run('4294967296')
+	assert.equal(wrapped.status, 1)
+	assert.match(wrapped.stderr, /Invalid --seed value/)
+	const zero = run('0')
+	assert.equal(zero.status, 0, zero.stderr)
+	assert.match(zero.stdout, /seed=0x0\b/)
+})
