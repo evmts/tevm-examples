@@ -103,3 +103,17 @@ release. Its last version remains in the Git history.
 ## License
 
 [MIT](./LICENSE)
+
+## Tested behavior
+
+The [command tests](scripts/verify-examples.test.mjs) check filtered pnpm commands in example READMEs. The [HTTP tests](scripts/smoke-http.test.mjs) run the smoke harness against a local page and asset.
+
+The [example validator tests](scripts/validation.test.mjs) check how the workspace reads JSON with comments. A line comment can end at a carriage return or at the end of the file. The [property tests](scripts/validation.property.test.mjs) check that adding comments between nested objects cannot hide a missing comma.
+
+Run from the repository root.
+
+```sh
+node --test --test-concurrency=1 scripts/validation.property.test.mjs scripts/validation.test.mjs scripts/workspace.test.mjs scripts/verify-examples.test.mjs scripts/smoke-http.test.mjs
+```
+
+If you change a linked test, update this guide in the same change. [How Smithers checks changes](https://github.com/smithersai/action/blob/201f5da6e2334d60b13ad220f33c391a5403cbab/docs/impact.md)
