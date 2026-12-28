@@ -15,7 +15,7 @@
 	"scripts": {
 		"anvil": "source .env && anvil --fork-url https://eth-mainnet.g.alchemy.com/v2/$VITE_ALCHEMY_API_KEY",
 		"build": "pnpm run build:app",
-		"build:app": "vite build",
+		"build:app": "vite build && node --experimental-vm-modules ../../bench/frontend.mjs",
 		"build:contracts": "forge build",
 		"clean": "rm -rf node_modules && rm -rf artifacts && rm -rf dist && rm -rf cache",
 		"deploy-contracts": "source .env && forge script script/Deploy.s.sol:Deploy --broadcast --verify -vvvv",
