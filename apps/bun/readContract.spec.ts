@@ -61,7 +61,7 @@ test('prints a large balance as a lossless decimal JSON string when run directly
 	expect(exitCode).toBe(0)
 	expect(stderr.toString()).toBe('')
 	expect(JSON.parse(stdout.toString())).toBe('9007199254740993')
-})
+}, 20_000) // Allow the child process to load the full client on a cold start.
 
 const zero = '0x0000000000000000000000000000000000000000'
 type Options = Parameters<typeof readContract>[0]

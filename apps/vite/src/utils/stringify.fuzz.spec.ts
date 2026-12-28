@@ -89,4 +89,15 @@ describe('formatting generated transaction views', () => {
 			params,
 		)
 	})
+
+	it('matches native property lists after decimal conversion', () => {
+		const key = fc.constantFrom('first', 'last', 1, '1', '', 'nested')
+		fc.assert(
+			fc.property(jsonWithBigints, fc.array(key), (value, keys) => {
+				const input = { first: value, last: 42n, 1: [value], '': -1n, nested: { first: value } }
+				expect(stringify(input, keys, 2)).toBe(JSON.stringify(expected(input), keys, 2))
+			}),
+			params,
+		)
+	})
 })

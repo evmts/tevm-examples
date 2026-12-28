@@ -15,7 +15,9 @@ describe('deployment addresses', () => {
 	})
 
 	it('contains valid Ethereum addresses for the configured chains', () => {
-		for (const address of Object.values(addresses)) {
+		expect(addresses).toHaveProperty('1')
+		for (const [chainId, address] of Object.entries(addresses)) {
+			expect(chainId).toMatch(/^[1-9][0-9]*$/)
 			expect(() => getAddress(address)).not.toThrow()
 		}
 	})

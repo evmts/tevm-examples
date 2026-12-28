@@ -27,6 +27,13 @@ describe(formatInputValue.name, () => {
 });
 
 describe(`${formatInputValue.name} array separators`, () => {
+  it('ignores leading, trailing, and repeated comma or whitespace separators', () => {
+    expect(formatInputValue('uint256[]', ' , 1,,, 2  ')).toEqual([
+      BigInt(1),
+      BigInt(2),
+    ]);
+  });
+
   it('treats a comma followed by a space as one separator', () => {
     expect(formatInputValue('uint256[]', '1, 2')).toEqual([BigInt(1), BigInt(2)]);
   });
