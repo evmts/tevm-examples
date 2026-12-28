@@ -50,7 +50,7 @@ pnpm lint
 pnpm verify:examples  # validate every app manifest, published-package policy, README commands, and configs
 pnpm typecheck
 pnpm build
-pnpm test             # unit and fuzz tests
+pnpm test             # root verifier and HTTP smoke harness tests, then app tests
 pnpm test:fuzz        # 600-trial manifest/config/README fuzzer + next/vite fast-check suites
 pnpm test:e2e         # end-to-end smoke test of every built example (run after build)
 pnpm bench            # cold/warm manifest validation and Next/Vite helper benchmarks

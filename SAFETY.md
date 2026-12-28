@@ -119,7 +119,7 @@ The web app E2Es spawn production servers on loopback, require HTML markers, and
 
 | Source | SHA-256 |
 | --- | --- |
-| `scripts/smoke-http.mjs` | `3a2c7b5cef2aef134ab68e6d1641ddc727a4965959c122acd91d2c7625f8edb4` |
+| `scripts/smoke-http.mjs` | `285615f4ef07de7ea08bc5b1b36bf8e5212e671c1904a3ccb343789976ba02bd` |
 
 ### [FUZZ] Repository validation
 
@@ -129,7 +129,7 @@ The manifest fuzzer feeds synthetic package, config and README data to the valid
 | --- | --- |
 | `scripts/fuzz-options.mjs` | `48ad032b15f16c3928ad66ff5d9b2f1f95d852a27b18264d797ae60c18987632` |
 | `scripts/fuzz.mjs` | `dc7ee86f7304a66365f122cd0fa17e4543468b55490e5d35c48481e8fad740c5` |
-| `scripts/verify-examples.mjs` | `7cc0f9f6dcfc8f6b0683b5fd669ffc1a442285500089afef79509fc6d9c00c3a` |
+| `scripts/verify-examples.mjs` | `0ce3a7dd075825ebbe52c40521ad85dc6633a8f79f0061638e5a4b3cec84f857` |
 
 ### [ARG] Build and plugin configuration
 

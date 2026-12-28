@@ -190,9 +190,10 @@ it('property: README run and shorthand spellings agree for generated script name
 		const name = `task${pick([':', '-', '_'])}${i}`
 		const commands = [`pnpm ${name}`, `pnpm run ${name}`, `pnpm\t run\n${name}`]
 		for (const command of commands) {
+			const invocation = command.replace(/\s+/g, ' ')
 			assert.deepEqual(validateReadmeCommands('a', command, { [name]: 'tool' }), [])
 			assert.deepEqual(validateReadmeCommands('a', command, {}), [
-				`apps/a/README.md: documents "pnpm ${name}", which is missing from package.json scripts`,
+				`apps/a/README.md: documents "${invocation}", which is missing from package.json scripts`,
 			])
 		}
 	}

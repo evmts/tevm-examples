@@ -374,9 +374,9 @@ describe('documented commands', () => {
 	it('rejects a whitespace-only document before scanning its commands', () => {
 		assert.deepEqual(check('  \t\r\n'), ['apps/web/README.md: README is empty'])
 	})
-	it('maps the explicit run form to the script name for diagnostics', () => {
+	it('retains explicit run in diagnostics', () => {
 		assert.deepEqual(check('pnpm run test:smoke'), [
-			'apps/web/README.md: documents "pnpm test:smoke", which is missing from package.json scripts',
+			'apps/web/README.md: documents "pnpm run test:smoke", which is missing from package.json scripts',
 		])
 	})
 	it('recognizes numbers, underscores and hyphens in documented script names', () => {
@@ -387,7 +387,7 @@ describe('documented commands', () => {
 		const errors = check('pnpm first && pnpm dev && pnpm run last')
 		assert.equal(errors.length, 2)
 		assert.match(errors[0], /pnpm first/)
-		assert.match(errors[1], /pnpm last/)
+		assert.match(errors[1], /pnpm run last/)
 	})
 	it('does not require package-manager built-ins to be redeclared as scripts', () => {
 		assert.deepEqual(check('pnpm i\npnpm add viem\npnpm exec vitest run\npnpm dlx tool\npnpm why viem', null), [])
