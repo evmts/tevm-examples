@@ -1,9 +1,9 @@
 {
-  "README.md": [
-    "scripts/validation.property.test.mjs",
-    "scripts/validation.test.mjs",
-    "scripts/workspace.test.mjs",
-    "scripts/verify-examples.test.mjs",
-    "scripts/smoke-http.test.mjs"
-  ]
+	"README.md": [
+		"scripts/validation.property.test.mjs",
+		"scripts/validation.test.mjs",
+		"scripts/workspace.test.mjs",
+		"scripts/verify-examples.test.mjs",
+		"scripts/smoke-http.test.mjs"
+	]
 }
