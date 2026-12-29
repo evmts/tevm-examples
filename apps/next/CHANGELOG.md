@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fork the selected chain at the latest block. Failed connections leave the current fork, timestamp and transaction history in place.
+- Tap a balance to see its exact value on touch tablets. Desktop users can still hover over the balance or focus it with Tab.
 - Keep small nonzero balances visible and preserve large values. Keyboard users can inspect exact amounts on narrow screens.
 - Filter the chain selector by name or ID. The mobile drawer now respects the same disabled state as the desktop picker.
 

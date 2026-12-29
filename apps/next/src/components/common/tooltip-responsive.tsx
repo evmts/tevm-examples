@@ -28,9 +28,7 @@ type TooltipResponsiveProps = {
 }
 
 /**
- * @notice A responsive tooltip that switches to a popover on mobile
- * @dev We need a popover on touch devices to avoid hover issues; basically it works like a tooltip
- * that needs to be explicitly clicked/tapped to show the content
+ * @notice Use a tap-to-open popover on narrow screens and devices with a coarse primary pointer.
  * @param trigger The element that triggers the tooltip; this can be a string for special triggers
  * @param content The content to display in the tooltip
  * @param classNameTrigger Additional classes to apply to the trigger
@@ -44,7 +42,8 @@ const TooltipResponsive: FC<TooltipResponsiveProps> = ({
 	classNameContent,
 	disabled,
 }) => {
-	const isDesktop = useMedia('(min-width: 768px)', false) // md
+	const isWide = useMedia('(min-width: 768px)', false) // md
+	const hasCoarsePointer = useMedia('(pointer: coarse)', false)
 	// Reuse an existing button. Text, spans and status icons need a native keyboard trigger.
 	const asChild = isValidElement(trigger) && (trigger.type === Button || trigger.type === 'button')
 	const triggerMapped = useMemo(() => {
@@ -59,8 +58,8 @@ const TooltipResponsive: FC<TooltipResponsiveProps> = ({
 		return trigger
 	}, [trigger])
 
-	/* --------------------------------- DESKTOP -------------------------------- */
-	if (isDesktop)
+	// Keep focus-triggered tooltips available to keyboard users without a pointing device.
+	if (isWide && !hasCoarsePointer)
 		return (
 			<TooltipProvider>
 				<Tooltip disableHoverableContent={disabled}>
@@ -76,7 +75,6 @@ const TooltipResponsive: FC<TooltipResponsiveProps> = ({
 			</TooltipProvider>
 		)
 
-	/* -------------------------------- MOBILE --------------------------------- */
 	return (
 		<Popover>
 			<PopoverTrigger disabled={disabled} className={classNameTrigger} asChild={asChild}>

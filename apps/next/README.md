@@ -30,7 +30,9 @@ As you interact with accounts, all [transactions are processed](https://tevm.sh/
 When you search for a contract, it will attempt to retrieve its
 ABI with [WhatsABI](https://github.com/shazow/whatsabi). You can then interact with it using the interface, or perform any arbitrary call with encoded data.
 
-The clients for each chain are synced with the local storage, as well as the transaction history. When the chain is reset, the client forks the chain again at the latest block, which incidentally resets the local transactions history.
+The browser stores simulated account state, transaction history and fork times by chain. Reloading a page
+restores local changes. The stored state does not include a copy of every block on the remote chain.
+Keep one tab open for a given chain when changing its state.
 
 ## About the project
 
@@ -40,7 +42,12 @@ The clients for each chain are synced with the local storage, as well as the tra
   - Open the chain selector and type a name or numeric ID. Use the arrow keys and Enter to select a match, or Escape to close the list. If there are no matches, clear the filter and try again.
   - Paste the address of a contract, or click `Try with an example`.
   - Focus a nonzero balance to see its exact value on desktop. On a narrow screen, tap the amount or press Enter while it has focus. Small amounts below the display limit show a less-than sign.
-  - Click `Fork chain` to fork the chain again at the latest block.
+  - **Fork chain** replaces the selected chain's local state and clears its simulated transaction history.
+    Save any results you need first. The app waits for a new client at the latest block and checks its chain ID
+    before replacing the old one. Other chains keep their state. If the RPC connection fails, the displayed fork
+    time and local history stay unchanged. Check the RPC settings and try again.
+  - To read an exact balance, tap it on a touchscreen or hover over it on desktop. Keyboard users can focus
+    the amount with Tab and press Enter on a popover trigger. Escape dismisses the details.
 - **Caller**
   - Enter an address to impersonate during calls; you can click `owner` to impersonate the owner of the contract if it found an appropriate method.
   - Toggle `skip balance` to [ignore or not the native tokens balance](https://tevm.sh/reference/tevm/actions/type-aliases/basecallparams/#skipbalance) during calls.

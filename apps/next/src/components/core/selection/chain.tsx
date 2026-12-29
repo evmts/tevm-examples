@@ -1,24 +1,24 @@
-'use client';
+'use client'
 
-import { useShallow } from 'zustand/react/shallow';
-import type { FC } from 'react';
-import { useMedia } from 'react-use';
-import { toast } from 'sonner';
-import { extractChain } from 'viem';
+import { useShallow } from 'zustand/react/shallow'
+import type { FC } from 'react'
+import { useMedia } from 'react-use'
+import { toast } from 'sonner'
+import { extractChain } from 'viem'
 
-import { CHAINS } from '@/lib/constants/providers';
-import { useConfigStore } from '@/lib/store/use-config';
-import { useProviderStore } from '@/lib/store/use-provider';
-import { useTxStore } from '@/lib/store/use-tx';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import ElapsedTime from '@/components/common/elapsed-time';
-import TooltipResponsive from '@/components/common/tooltip-responsive';
-import ComboBoxResponsive from '@/components/templates/combobox-responsive';
+import { CHAINS } from '@/lib/constants/providers'
+import { useConfigStore } from '@/lib/store/use-config'
+import { useProviderStore } from '@/lib/store/use-provider'
+import { useTxStore } from '@/lib/store/use-tx'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import ElapsedTime from '@/components/common/elapsed-time'
+import TooltipResponsive from '@/components/common/tooltip-responsive'
+import ComboBoxResponsive from '@/components/templates/combobox-responsive'
 
 type ChainSelectionProps = {
-  hydrating?: boolean;
-};
+	hydrating?: boolean
+}
 
 /**
  * @notice Select a chain from the list of supported chains
@@ -28,154 +28,128 @@ type ChainSelectionProps = {
  * @param hydrating Whether the app is still hydrating or not
  */
 const ChainSelection: FC<ChainSelectionProps> = ({ hydrating = false }) => {
-  /* ---------------------------------- STATE --------------------------------- */
-  // Expand from tablet breakpoint
-  const isTablet = useMedia('(min-width: 640px)', false); // sm
-  // Get the account and loading (fetching) status of the account & abi (+ method to fetch & update)
-  const { account, fetchingAccount, updateAccount } = useConfigStore(
-    useShallow((state) => ({
-      account: state.account,
-      fetchingAccount: state.fetchingAccount,
-      updateAccount: state.updateAccount,
-    })),
-  );
+	/* ---------------------------------- STATE --------------------------------- */
+	// Expand from tablet breakpoint
+	const isTablet = useMedia('(min-width: 640px)', false) // sm
+	// Get the account and loading (fetching) status of the account & abi (+ method to fetch & update)
+	const { account, fetchingAccount } = useConfigStore(
+		useShallow((state) => ({
+			account: state.account,
+			fetchingAccount: state.fetchingAccount,
+		})),
+	)
 
-  const { chain, client, forkTime, initializing, setProvider, setForkTime } =
-    useProviderStore(useShallow((state) => ({
-      // Get the current chain (selected from the combobox)
-      chain: state.chain,
-      // Get the current Tevm client
-      client: state.client,
-      // The fork time for the current chain
-      forkTime: state.forkTime,
-      // The initialization status of the current chain & client
-      initializing: state.initializing,
-      // Set the current provider from the combobox (chain + Tevm client)
-      setProvider: state.setProvider,
-      // Set the fork time for the current chain
-      setForkTime: state.setForkTime,
-    })));
+	const { chain, client, forkTime, initializing, setProvider } = useProviderStore(
+		useShallow((state) => ({
+			// Get the current chain (selected from the combobox)
+			chain: state.chain,
+			// Get the current Tevm client
+			client: state.client,
+			// The fork time for the current chain
+			forkTime: state.forkTime,
+			// The initialization status of the current chain & client
+			initializing: state.initializing,
+			// Set the current provider from the combobox (chain + Tevm client)
+			setProvider: state.setProvider,
+		})),
+	)
 
-  // Reset the transaction history for a chain
-  const resetTxs = useTxStore((state) => state.resetTxs);
+	const forkedAt = forkTime[chain.id]
+	const processing = useTxStore((state) => Boolean(state.processing))
+	// Reset the transaction history for a chain
+	const resetTxs = useTxStore((state) => state.resetTxs)
 
-  /* -------------------------------- HANDLERS -------------------------------- */
-  // Reset the cache of the Tevm clients for this chain in local storage
-  const resetCurrentClient = async () => {
-    if (!client) return; // this should never happen since the button would not be rendered yet
+	/* -------------------------------- HANDLERS -------------------------------- */
+	const resetCurrentClient = async () => {
+		if (!client || initializing || fetchingAccount || processing) return
+		const loading = toast.loading('Forking chain...', {
+			description: `Creating a fresh fork of ${chain.name} at the latest block...`,
+		})
+		const next = await setProvider(chain, account?.address, 'fresh')
+		if (!next) {
+			toast.error('Could not fork chain', {
+				id: loading,
+				description: `Check the RPC connection for ${chain.name}. Your current fork and history are unchanged.`,
+			})
+			return
+		}
+		resetTxs(chain.id)
+		toast.success('Chain reset', {
+			id: loading,
+			description: `Forked ${chain.name} at the latest block and cleared local transaction history.`,
+		})
+	}
 
-    const loading = toast.loading('Forking chain...', {
-      description: `Forking ${chain.name} to the latest block and resetting local transaction history...`,
-    });
-    // This will set forkTime to 0 (loading) and then to the current time (update)
-    setForkTime(chain.id, 'loading');
-    // TODO implement me
-    (client as any).reset = async () => ({
-      success: false,
-      error: 'not implemented',
-    });
-    const { success, error } = await (client as any).reset();
-    setForkTime(chain.id, 'update');
+	/* --------------------------------- RENDER --------------------------------- */
+	return (
+		<div className="relative grid grid-cols-[minmax(0,1fr)_min-content] justify-between gap-1 sm:flex sm:items-start">
+			{initializing || hydrating ? (
+				<Skeleton className="h-[36px] min-w-0 w-full sm:w-[250px]" />
+			) : (
+				<ComboBoxResponsive
+					items={CHAINS.map((chain) => ({
+						value: chain.id.toString(),
+						label: chain.name,
+					}))}
+					label="Chain"
+					disabled={fetchingAccount}
+					selected={{
+						value: chain.id.toString(),
+						label: chain.name,
+					}}
+					setSelected={async (chainOption) => {
+						const selectedChain = extractChain({
+							chains: CHAINS,
+							id: Number(chainOption.value),
+						})
+						// Change the chain (and update the account)
+						const client = await setProvider(selectedChain, account?.address)
+						// Catch any issue if the client could not be set
+						if (!client) {
+							toast.error('Failed to set provider', {
+								description: `The provider for ${selectedChain.name} could not be retrieved`,
+							})
+						}
+					}}
+					header="Select a chain"
+					className="min-w-0 w-full sm:w-[250px]"
+				/>
+			)}
+			{isTablet ? <div className="grow" /> : null}
+			<div className="flex items-center gap-2">
+				{initializing || hydrating ? (
+					<Skeleton className="h-[32px] w-[85px]" />
+				) : (
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={resetCurrentClient}
+						disabled={!client || fetchingAccount || processing}
+					>
+						Fork chain
+					</Button>
+				)}
+				<TooltipResponsive
+					trigger="info"
+					content="Replace the local state and transaction history of this chain with a fresh fork at the latest block."
+				/>
+			</div>
+			<div className="right-0 -bottom-5 col-span-2 justify-self-end text-xs font-semibold text-gray-500 sm:absolute">
+				{!initializing && forkedAt ? (
+					<TooltipResponsive
+						trigger={
+							<span>
+								<ElapsedTime start={forkedAt} prefix="Forked" suffix="ago" />
+							</span>
+						}
+						content={new Date(forkedAt).toLocaleString()}
+					/>
+				) : (
+					<Skeleton className="h-4 w-full" />
+				)}
+			</div>
+		</div>
+	)
+}
 
-    if (success) {
-      // Reset the transaction history for the current chain
-      resetTxs(chain.id);
-
-      // Update the state of the account if there is one set
-      if (account) {
-        updateAccount(account.address, {
-          updateAbi: true,
-          chain,
-          client,
-        });
-      }
-
-      toast.success('Chain reset', {
-        id: loading,
-        description: `The client for ${chain.name} has been reset and the fork created at the latest block`,
-      });
-    } else {
-      toast.error('Error', {
-        id: loading,
-        description: `The client for ${chain.name} could not be reset: ${error}`,
-      });
-    }
-  };
-
-  /* --------------------------------- RENDER --------------------------------- */
-  return (
-    <div className="relative grid grid-cols-[minmax(0,1fr)_min-content] justify-between gap-1 sm:flex sm:items-start">
-      {initializing || hydrating ? (
-        <Skeleton className="h-[36px] min-w-0 w-full sm:w-[250px]" />
-      ) : (
-        <ComboBoxResponsive
-          items={CHAINS.map((chain) => ({
-            value: chain.id.toString(),
-            label: chain.name,
-          }))}
-          label="Chain"
-          disabled={fetchingAccount}
-          selected={{
-            value: chain.id.toString(),
-            label: chain.name,
-          }}
-          setSelected={async (chainOption) => {
-            const selectedChain = extractChain({
-              chains: CHAINS,
-              id: Number(chainOption.value),
-            });
-            // Change the chain (and update the account)
-            const client = await setProvider(selectedChain, account?.address);
-            // Catch any issue if the client could not be set
-            if (!client) {
-              toast.error('Failed to set provider', {
-                description: `The provider for ${selectedChain.name} could not be retrieved`,
-              });
-            }
-          }}
-          header="Select a chain"
-          className="min-w-0 w-full sm:w-[250px]"
-        />
-      )}
-      {isTablet ? <div className="grow" /> : null}
-      <div className="flex items-center gap-2">
-        {initializing || hydrating ? (
-          <Skeleton className="h-[32px] w-[85px]" />
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={resetCurrentClient}
-            disabled={fetchingAccount}
-          >
-            Fork chain
-          </Button>
-        )}
-        <TooltipResponsive
-          trigger="info"
-          content="Fork the chain to the current block (you will lose the local state of the chain)"
-        />
-      </div>
-      <div className="right-0 -bottom-5 col-span-2 justify-self-end text-xs font-semibold text-gray-500 sm:absolute">
-        {!initializing && forkTime[chain.id] !== 0 ? (
-          <TooltipResponsive
-            trigger={
-              <span>
-                <ElapsedTime
-                  start={forkTime[chain.id] as number}
-                  prefix="Forked"
-                  suffix="ago"
-                />
-              </span>
-            }
-            content={new Date(forkTime[chain.id] as number).toLocaleString()}
-          />
-        ) : (
-          <Skeleton className="h-4 w-full" />
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default ChainSelection;
+export default ChainSelection

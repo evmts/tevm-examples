@@ -17,20 +17,21 @@ The POST handler selects RPC providers, explorer endpoints and environment-key s
 
 ### [ARG] Provider and transaction persistence
 
-Zustand stores persist chain selection, transaction history, styles and config in browser storage through a browser-only storage accessor. The provider store also creates forked clients. Stored transaction results can contain addresses, calldata and logs. Origin-local storage is readable by scripts served from that origin.
+Zustand stores persist chain selection, transaction history, styles and config in browser storage through a browser-only storage accessor. The provider store also creates forked clients. A fresh client stages its own writes until it is ready and its chain ID matches. Only the current client for a chain in this tab can persist later writes. The browser storage keys are shared across tabs. The provider tests cover delayed writes, offline forks, mismatched IDs, a failed cache write and history isolation. Stored transaction results can contain addresses, calldata and logs. Origin-local storage is readable by scripts served from that origin.
 
 | Source | SHA-256 |
 | --- | --- |
 | `apps/next/src/lib/constants/providers.ts` | `5864806908852c6c5dd73e690bbb780cdfcb11a9f4be25e2962cb5c2d6eca2f5` |
 | `apps/next/src/lib/local-storage.ts` | `531f00d95aa2f59fa69b9246b03d05140afdae538071df1c96591d5dcc29b3ab` |
+| `apps/next/src/lib/store/fork-storage.ts` | `090b1bd1ed9cf53b4d60c09d8f393d335d2c34da3b8983f5ec45397410940288` |
 | `apps/next/src/lib/store/use-config.ts` | `da075b786d5c1b84981cf05883480437672dc5279618f17454306cab7fb09ff4` |
-| `apps/next/src/lib/store/use-provider.ts` | `3e794cf0be501de86e46bdfbd4509b3d11cc35d11289e28571caa26e2e047474` |
+| `apps/next/src/lib/store/use-provider.ts` | `c1a0096389763d90ca6bb083c1032bd684d10c1abf8f7207c45f037d7c760904` |
 | `apps/next/src/lib/store/use-styles.ts` | `47463efbd66e015c5ce8659ef9e4bbced0094a6b48b272d1b07d0e5559fc40c0` |
-| `apps/next/src/lib/store/use-tx.ts` | `bde4c014f7c793b9fc7f6a7ddcdaf6f46c9ad36418c36b8a2f5d5acdebfc0e92` |
+| `apps/next/src/lib/store/use-tx.ts` | `5f2c1e02bf5c64b4f345c320c1b4f071dd697ef3f8d6d20ed7bba93e741c4bc9` |
 
 ### [ARG] Simulated calls and chain selection
 
-The account, caller, arbitrary-call and ABI table views pass form values to the selected memory client and update transaction history. Selection controls can skip balance checks for simulations. Results and reverts are presented to the user. The search field reads the clipboard only on a Paste click. The same address validation runs for typed and pasted values. A denied read leaves the field unchanged. Search submits by click or Enter only after address validation and initialization. Paste and Try with an example are separate actions. Search submits by click or Enter only after address validation and initialization. Paste and Try with an example are separate actions.
+The account, caller, arbitrary-call and ABI table views pass form values to the selected memory client and update transaction history. Selection controls can skip balance checks for simulations. Fork chain clears only the selected history after the replacement client is ready. Results and reverts are presented to the user. The search field reads the clipboard only on a Paste click. The same address validation runs for typed and pasted values. A denied read leaves the field unchanged. Search submits by click or Enter only after address validation and initialization. Paste and Try with an example are separate actions.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -44,7 +45,7 @@ The account, caller, arbitrary-call and ABI table views pass form values to the 
 | `apps/next/src/components/core/interface/table.tsx` | `ca8c80a1a8575b9376e4b3f1c75c1f8a3a517884cfd680577165eeb997e19350` |
 | `apps/next/src/components/core/search-bar.tsx` | `f76db8068e3206a4b7116d753dc6dbbde6bd4462b5846ce8e7b02e7770d09686` |
 | `apps/next/src/components/core/selection/caller.tsx` | `1de5b2f2127edbbc428dde32635094c2d11380e2510b439362e82f55e1477002` |
-| `apps/next/src/components/core/selection/chain.tsx` | `259fed1e3a24a681562aeebbfba1ee9dfbf4c5336a660b374085ad01cdefa8f2` |
+| `apps/next/src/components/core/selection/chain.tsx` | `e9f9f1e7671bf6a8f9138883a920939e8b7a97ac737255aec97edca0dd310b05` |
 | `apps/next/src/components/core/selection/skip-balance.tsx` | `6717e1e15b842c17d8affcf5f12c0982321c5dc2835cb7547a0629b0e65eedc9` |
 | `apps/next/src/components/core/tx-history/collapsible-mobile.tsx` | `a90accc354bedc8bc3fd463e9acb3c16b49ce7df279ca7d0b0f5c4ca76c65ecd` |
 | `apps/next/src/components/core/tx-history/index.tsx` | `1e5dd32f29331e1cd84facc5254e06adf40a22ff751ba1f4976faaa04281f44d` |
@@ -170,7 +171,7 @@ Next.js routes and components render React values, update form/table state, and 
 | `apps/next/src/components/common/shrinked-address.tsx` | `6f68560f8b099b42955f029eef6a3d2adfbd42c04304e0ea641e48e89a52cd08` |
 | `apps/next/src/components/common/site-header.tsx` | `409b5e540a54f3362989b9735e3e3e2b812b5f5ba47aeb1a345369f0d47b9b05` |
 | `apps/next/src/components/common/theme-toggle.tsx` | `1814c851b8d2f636fd2f341da0f45f3e7bebda9273b2c5e045ffad232bbcd00f` |
-| `apps/next/src/components/common/tooltip-responsive.tsx` | `1803f47a9510e6d0c1368a9d01669f1bb6d9e56ee38cdb049623fa972e031ee9` |
+| `apps/next/src/components/common/tooltip-responsive.tsx` | `ad792deccbf8f925cbf96a32b15a215db9f429c8024b0c9c1ec44fca7b9457bf` |
 | `apps/next/src/components/common/typography.tsx` | `1e45e144c011856647abc83fe1e83d6e112b77886514ad37547a869bd4aeb963` |
 | `apps/next/src/components/config/theme-provider.tsx` | `a13139cf8435eca17140ce1b40a70e12b213cfa6fad02ccc8af39acc7859908f` |
 | `apps/next/src/components/config/theme-switcher.tsx` | `c0a6bcfeb45282d29d0c9cbb1f2e53ffef81e67e7c1012a798a786557cb218a0` |
