@@ -67,10 +67,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	*, *::before, *::after {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: Override inline motion while keeping animationend events. */
 		animation-duration: 0.01ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Stop infinite animations even when set inline. */
 		animation-iteration-count: 1 !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Override inline motion while keeping transitionend events. */
 		transition-duration: 0.01ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: Honor reduced motion even on inline smooth scrollers. */
 		scroll-behavior: auto !important;
 	}
 }

@@ -166,11 +166,6 @@
 	cursor: pointer;
 }
 
-.ex-install button:hover {
-	color: var(--ex-accent-strong);
-	border-color: var(--ex-accent);
-}
-
 /* ── Feature grid ──────────────────────────────────────────────────────── */
 
 .ex-feature-grid {
@@ -422,6 +417,7 @@
 	cursor: pointer;
 }
 
+.ex-install button:hover,
 .ex-card-cmd button:hover {
 	color: var(--ex-accent-strong);
 	border-color: var(--ex-accent);
@@ -473,9 +469,9 @@
 }
 
 .ex-sample pre {
-	margin: 0 !important;
-	border: none !important;
-	border-radius: 0 !important;
+	margin: 0;
+	border: none;
+	border-radius: 0;
 }
 
 :is(.ex-explorer, .ex-hero, .ex-sites) :focus-visible {
@@ -484,11 +480,25 @@
 }
 
 @media (max-width: 36rem) {
-	.ex-install { flex-direction: column; align-items: stretch; }
-	.ex-card { padding: 0.875rem; }
+	.ex-install {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.ex-card {
+		padding: 0.875rem;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ex-btn, .ex-tab, .ex-card, .ex-feature, .ex-site { transition: none; }
-	.ex-btn:hover, .ex-feature:hover { transform: none; }
+	.ex-btn,
+	.ex-tab,
+	.ex-card,
+	.ex-feature,
+	.ex-site {
+		transition: none;
+	}
+	.ex-btn:hover,
+	.ex-feature:hover {
+		transform: none;
+	}
 }

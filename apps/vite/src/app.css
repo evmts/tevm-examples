@@ -69,10 +69,10 @@
 	background: var(--accent);
 	color: var(--paper);
 }
-.lab :focus-visible,
-.lab-source:focus-within {
-	outline: 2px solid var(--accent);
-	outline-offset: 3px;
+.lab pre {
+	max-height: 28rem;
+	overflow: auto;
+	font-size: 0.875rem;
 }
 .lab-source {
 	border-radius: 0.6rem;
@@ -85,10 +85,10 @@
 	border: none;
 	background: transparent;
 }
-.lab pre {
-	max-height: 28rem;
-	overflow: auto;
-	font-size: 0.875rem;
+.lab :focus-visible,
+.lab-source:focus-within {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
