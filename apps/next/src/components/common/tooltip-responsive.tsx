@@ -1,50 +1,31 @@
-import { useMemo, type FC, type JSX, type ReactNode } from 'react';
-import { useMedia } from 'react-use';
+import { isValidElement, useMemo, type FC, type JSX, type ReactNode } from 'react'
+import { useMedia } from 'react-use'
 
-import { cn } from '@/lib/utils';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { Icons } from '@/components/common/icons';
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Icons } from '@/components/common/icons'
 
 /* ---------------------------- SPECIAL TRIGGERS ---------------------------- */
-type SpecialTrigger = 'info' | 'warning' | 'error' | 'success';
-const iconClasses =
-  'size-4 text-secondary-foreground hover:text-foreground transition-colors';
+type SpecialTrigger = 'info' | 'warning' | 'error' | 'success'
+const iconClasses = 'size-4 text-secondary-foreground hover:text-foreground transition-colors'
 // Mapping of special triggers to their respective icons
 const specialTriggerIcons: Record<SpecialTrigger, JSX.Element> = {
-  info: <Icons.info className={iconClasses} />,
-  warning: (
-    <Icons.warning
-      className={cn(iconClasses, 'text-orange hover:text-orange-light')}
-    />
-  ),
-  error: (
-    <Icons.error className={cn(iconClasses, 'text-red hover:text-red-light')} />
-  ),
-  success: (
-    <Icons.success
-      className={cn(iconClasses, 'text-green hover:text-green-light')}
-    />
-  ),
-};
+	info: <Icons.info className={iconClasses} />,
+	warning: <Icons.warning className={cn(iconClasses, 'text-orange hover:text-orange-light')} />,
+	error: <Icons.error className={cn(iconClasses, 'text-red hover:text-red-light')} />,
+	success: <Icons.success className={cn(iconClasses, 'text-green hover:text-green-light')} />,
+}
 
 /* --------------------------------- TOOLTIP -------------------------------- */
 type TooltipResponsiveProps = {
-  trigger: ReactNode | string | SpecialTrigger;
-  content: ReactNode | string;
-  classNameTrigger?: string;
-  classNameContent?: string;
-  disabled?: boolean;
-};
+	trigger: ReactNode | string | SpecialTrigger
+	content: ReactNode | string
+	classNameTrigger?: string
+	classNameContent?: string
+	disabled?: boolean
+}
 
 /**
  * @notice A responsive tooltip that switches to a popover on mobile
@@ -57,50 +38,57 @@ type TooltipResponsiveProps = {
  * @param disabled Whether to disable the tooltip (default: false)
  */
 const TooltipResponsive: FC<TooltipResponsiveProps> = ({
-  trigger,
-  content,
-  classNameTrigger,
-  classNameContent,
-  disabled,
+	trigger,
+	content,
+	classNameTrigger,
+	classNameContent,
+	disabled,
 }) => {
-  const isDesktop = useMedia('(min-width: 768px)', false); // md
-  const triggerMapped = useMemo(() => {
-    if (typeof trigger === 'string' && trigger in specialTriggerIcons)
-      return specialTriggerIcons[trigger as SpecialTrigger];
+	const isDesktop = useMedia('(min-width: 768px)', false) // md
+	// Reuse an existing button. Text, spans and status icons need a native keyboard trigger.
+	const asChild = isValidElement(trigger) && (trigger.type === Button || trigger.type === 'button')
+	const triggerMapped = useMemo(() => {
+		if (typeof trigger === 'string' && Object.hasOwn(specialTriggerIcons, trigger))
+			return (
+				<>
+					{specialTriggerIcons[trigger as SpecialTrigger]}
+					<span className="sr-only">{trigger}</span>
+				</>
+			)
 
-    return trigger;
-  }, [trigger]);
+		return trigger
+	}, [trigger])
 
-  /* --------------------------------- DESKTOP -------------------------------- */
-  if (isDesktop)
-    return (
-      <TooltipProvider>
-        <Tooltip disableHoverableContent={disabled}>
-          <TooltipTrigger disabled={disabled} className={classNameTrigger}>
-            {triggerMapped}
-          </TooltipTrigger>
-          {disabled ? null : (
-            <TooltipContent className={classNameContent}>
-              <div className="text-sm">{content}</div>
-            </TooltipContent>
-          )}
-        </Tooltip>
-      </TooltipProvider>
-    );
+	/* --------------------------------- DESKTOP -------------------------------- */
+	if (isDesktop)
+		return (
+			<TooltipProvider>
+				<Tooltip disableHoverableContent={disabled}>
+					<TooltipTrigger disabled={disabled} className={classNameTrigger} asChild={asChild}>
+						{triggerMapped}
+					</TooltipTrigger>
+					{disabled ? null : (
+						<TooltipContent className={classNameContent}>
+							<div className="text-sm">{content}</div>
+						</TooltipContent>
+					)}
+				</Tooltip>
+			</TooltipProvider>
+		)
 
-  /* -------------------------------- MOBILE --------------------------------- */
-  return (
-    <Popover>
-      <PopoverTrigger disabled={disabled} className={classNameTrigger} asChild>
-        {triggerMapped}
-      </PopoverTrigger>
-      {disabled ? null : (
-        <PopoverContent className={classNameContent}>
-          <div className="text-sm">{content}</div>
-        </PopoverContent>
-      )}
-    </Popover>
-  );
-};
+	/* -------------------------------- MOBILE --------------------------------- */
+	return (
+		<Popover>
+			<PopoverTrigger disabled={disabled} className={classNameTrigger} asChild={asChild}>
+				{triggerMapped}
+			</PopoverTrigger>
+			{disabled ? null : (
+				<PopoverContent className={classNameContent}>
+					<div className="text-sm">{content}</div>
+				</PopoverContent>
+			)}
+		</Popover>
+	)
+}
 
-export default TooltipResponsive;
+export default TooltipResponsive

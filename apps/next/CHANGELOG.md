@@ -1,5 +1,10 @@
 # @tevm/example-next
 
+## Unreleased
+
+- Keep small nonzero balances visible and preserve large values. Keyboard users can inspect exact amounts on narrow screens.
+- Filter the chain selector by name or ID. The mobile drawer now respects the same disabled state as the desktop picker.
+
 ## 0.0.2
 
 ### Patch Changes

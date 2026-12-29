@@ -37,7 +37,9 @@ The clients for each chain are synced with the local storage, as well as the tra
 ### How to use
 
 - **Search**
-  - Select a chain and paste the address of a contract, or click `Try with an example`.
+  - Open the chain selector and type a name or numeric ID. Use the arrow keys and Enter to select a match, or Escape to close the list. If there are no matches, clear the filter and try again.
+  - Paste the address of a contract, or click `Try with an example`.
+  - Focus a nonzero balance to see its exact value on desktop. On a narrow screen, tap the amount or press Enter while it has focus. Small amounts below the display limit show a less-than sign.
   - Click `Fork chain` to fork the chain again at the latest block.
 - **Caller**
   - Enter an address to impersonate during calls; you can click `owner` to impersonate the owner of the contract if it found an appropriate method.
@@ -174,5 +176,7 @@ See the [workspace README](../../README.md) at the root of the repository.
 See [License](../../LICENSE) at the root of the repository.
 
 ## Testing
+
+Run `pnpm test format-currency.spec.ts` from this directory after installation to check balance formatting offline. The tests cover small amounts, custom decimal precision and large values without an API key.
 
 `pnpm test` runs unit and fast-check fuzz tests for `formatInputValue`. `pnpm bench` benchmarks it. After `pnpm build`, `pnpm test:e2e` starts `next start` and checks that the home page and its assets load. See [Testing](https://examples.tevm.sh/reference/testing) for details.
