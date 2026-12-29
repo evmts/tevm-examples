@@ -106,7 +106,7 @@ release. Its last version remains in the Git history.
 
 ## Tested behavior
 
-The mutation runner accepts `--seed 0` and prints `seed=0x0`. It rejects `--seed 4294967296` instead of wrapping it to zero.
+The mutation runner accepts `--seed 0` and prints `seed=0x0`. It rejects `--seed 4294967296` instead of wrapping it to zero. The manifest and config workflow uses the low 32 bits of the GitHub run ID. To replay a CI failure, pass the printed hexadecimal seed to `node scripts/fuzz.mjs --trials 12000 --seed <seed>`.
 
 The [command tests](scripts/verify-examples.test.mjs) check filtered pnpm commands in example READMEs. The [HTTP tests](scripts/smoke-http.test.mjs) run the smoke harness against a local page and asset.
 

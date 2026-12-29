@@ -17,4 +17,4 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Exercise generated manifests and configs
-        run: node scripts/fuzz.mjs --trials 12000 --seed "$GITHUB_RUN_ID"
+        run: node scripts/fuzz.mjs --trials 12000 --seed "$((GITHUB_RUN_ID % 4294967296))"
