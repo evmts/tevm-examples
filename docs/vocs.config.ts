@@ -10,6 +10,21 @@ export default defineConfig({
 	// Static export: Vercel serves the generated HTML directly (2.x defaults to a Node server).
 	renderStrategy: 'full-static',
 	baseUrl: 'https://examples.tevm.sh',
+	ogImageUrl: 'https://examples.tevm.sh/social.png',
+	head: (path, { frontmatter }) => ({
+		meta: {
+			...(path === '/404' ? { robots: 'noindex' } : {}),
+			...(frontmatter?.title && !frontmatter.title.includes('Tevm Examples')
+				? {
+						ogTitle: `${frontmatter.title} · Tevm Examples`,
+						twitterTitle: `${frontmatter.title} · Tevm Examples`,
+					}
+				: {}),
+			ogImageWidth: '1200',
+			ogImageHeight: '630',
+			ogImageAlt: 'Tevm Examples — Five ways to build with Tevm',
+		},
+	}),
 
 	// vocs 2.x: `theme.accentColor` / `theme.colorScheme` were flattened onto the
 	// root config, and `accentColor` accepts a CSS `light-dark()` value.
