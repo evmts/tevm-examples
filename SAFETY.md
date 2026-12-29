@@ -127,7 +127,7 @@ The manifest fuzzer feeds synthetic package, config and README data to the valid
 
 | Source | SHA-256 |
 | --- | --- |
-| `scripts/fuzz-options.mjs` | `48ad032b15f16c3928ad66ff5d9b2f1f95d852a27b18264d797ae60c18987632` |
+| `scripts/fuzz-options.mjs` | `d58b2da5d8dcba61ce37d2df65f87207b9bb1ab4e7705870142192672dad3afa` |
 | `scripts/fuzz.mjs` | `dc7ee86f7304a66365f122cd0fa17e4543468b55490e5d35c48481e8fad740c5` |
 | `scripts/verify-examples.mjs` | `0ce3a7dd075825ebbe52c40521ad85dc6633a8f79f0061638e5a4b3cec84f857` |
 
