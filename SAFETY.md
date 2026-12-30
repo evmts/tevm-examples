@@ -134,7 +134,7 @@ The manifest fuzzer feeds synthetic package, config and README data to the valid
 
 ### [ARG] Build and plugin configuration
 
-Build files import published compilers, load Solidity plugins or define framework transforms. They execute with the build environment’s filesystem permissions. Vite reads the installed solc/soljson.js and exposes its browser module to the worker. Next exposes the configured Alchemy application key to the browser to support browser RPC. Explorer API keys are read by the server route.
+Build files import published compilers, load Solidity plugins or define framework transforms. They execute with the build environment’s filesystem permissions. Vite reads the installed solc/soljson.js and exposes its browser module to the worker. Next exposes the configured Alchemy application key to the browser to support browser RPC. Explorer API keys are read by the server route. Vocs uses the page path and checked-in frontmatter to emit social titles and a noindex directive for the 404 page. The preview image is a static asset on the documentation site.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -149,7 +149,7 @@ Build files import published compilers, load Solidity plugins or define framewor
 | `apps/svelte-ethers/svelte.config.js` | `6be95d2db50276c05cb3b4bad4f677645444014cd7cbfad589af72d9d444193a` |
 | `apps/svelte-ethers/vite.config.js` | `a315a79c28f1d61baa8647ca2b6e269575f0a1040e8281eb7cfb8c9867814e51` |
 | `apps/vite/vite.config.ts` | `050067f91dcd55edcc5122d4519e2bb95febb3a4c96606bfc9d4b084d3316eb1` |
-| `docs/vocs.config.ts` | `8171c174f5a93fff84b5b11eaa386d332b425f7121e39904b96179530446b185` |
+| `docs/vocs.config.ts` | `ea4777f1f8d2447892b1aae14aae7970acefd95318723b4f72e2cbbb0bc2782f` |
 
 ### [ARG] Browser presentation and component state
 
@@ -237,7 +237,7 @@ Repository instrumentation runs on local example inputs in the test runner. Benc
 
 ### [ARG] Page templates and documentation
 
-The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX pages at build time, including the interactive components imported by the landing page.
+The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX pages at build time, including the interactive components imported by the landing page. The landing page supplies its title and description as literal frontmatter.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -251,7 +251,7 @@ The Vite and Svelte HTML templates define client entry points. Vocs compiles MDX
 | `docs/src/pages/guides/solidity-imports.mdx` | `8b2986f599423d9d3ef18be3c54b294c1d3d56b5588fef2361b7fd726cda8a99` |
 | `docs/src/pages/guides/svelte-ethers.mdx` | `64ed890d7c87cbf50e132906a7dbd005cc57ef63d1183f78c7d3c125501b88d0` |
 | `docs/src/pages/guides/vite.mdx` | `d161c4b29285e7ed7ea471e27443e72d763067e6dc8d460f3d3c33f64d3fdb25` |
-| `docs/src/pages/index.mdx` | `fd02172cbf48c047dd06595a0a4a026906887ec38ace2f85fba4968f72a89996` |
+| `docs/src/pages/index.mdx` | `190fdf57bd40600d90ee0dc62bee2b0754cc2f879eecb4d6ddd118bb1df0ff5a` |
 | `docs/src/pages/reference/bun.mdx` | `e00aec2c01c72dfcb613c906be09d79af2c673969e22c22b341c3db4e9fb5faf` |
 | `docs/src/pages/reference/conventions.mdx` | `864cd1d8f2e12e13863b28429a3ed0326d5eeec386c83be02dbeef64c7395fb5` |
 | `docs/src/pages/reference/esbuild.mdx` | `4cd842c8d17a8cef5e4131e875deebe6e5f6c494645e4b9d2b009a764ca63830` |
