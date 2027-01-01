@@ -84,6 +84,14 @@ The ERC721 examples update token IDs and ownership through mint calls. Explicit 
 | `apps/vite/src/contracts/WagmiMintExample.sol` | `fc444a9f649a603f8d4987aed914ace43d387e9b5758b7d530e76bf41a73390a` |
 | `apps/vite/src/vm/Pure.t.sol` | `5616a10d547383d34cf5eb245ca807498b76cd3dac23e87ec1b238a9449e1e51` |
 
+### [TEST] Svelte Ethers mint model
+
+The offline Foundry test checks ownership, balances and total supply over all 4,096 four-call sequences with two callers and four mint choices. A separate case covers transfers and the maximum token ID. The runner uses a temporary copy with a relaxed compiler pragma for OpenZeppelin 5.6.1. These tests leave the deployed contract and its compiler pin unchanged.
+
+| Source | SHA-256 |
+| --- | --- |
+| `apps/svelte-ethers/test/EthersMintExample.t.sol` | `564407e430a8cbe1e19bbb7eccc537f9f1fd37ff2f62edd7e5ba0e46bdd34ec5` |
+
 ### [ARG] Public RPC and wallet integrations
 
 The Bun, esbuild, Svelte and Vite examples use published TEVM, viem, ethers or Wagmi APIs to read chain state, subscribe to events or build forked clients. The interactive examples can contact configured remote RPC endpoints. The Svelte example only reads contract state. Refresh and Retry repeat those reads, updating the displayed supply, owner and balance together after success.
