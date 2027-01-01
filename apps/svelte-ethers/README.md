@@ -9,6 +9,8 @@ pnpm install
 pnpm dev
 ```
 
+Set `VITE_RPC_URL` to use your own Ethereum mainnet RPC. If it is unset or blank, the app uses a public endpoint. The value is included in the client bundle.
+
 ## Building and testing
 
 ```sh
