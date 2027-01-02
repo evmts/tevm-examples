@@ -80,4 +80,70 @@ theorem conflict_count_bound (first : Declaration) (rest : List Declaration) :
 example : rangeConflicts [(0, "^1"), (1, "^2"), (2, "^2"), (3, "^1")] =
     [(1, "^2"), (2, "^2")] := by decide
 
+/- Model the shared map in checkTevmRangeConsistency. As above, inputs have
+   already passed the name and range checks. A diagnostic records both the
+   conflicting occurrence and the original declaration it cites. -/
+abbrev Baselines := String → Option Declaration
+abbrev RangeIssue := Declaration × Declaration
+
+def scanRanges (first : Baselines) : List (String × Declaration) → List (String × RangeIssue)
+  | [] => []
+  | (key, item) :: rest =>
+    match first key with
+    | none => scanRanges (fun k => if k = key then some item else first k) rest
+    | some base =>
+      if item.2 = base.2 then scanRanges first rest
+      else (key, item, base) :: scanRanges first rest
+
+def forPackage {α : Type} (name : String) (xs : List (String × α)) : List α :=
+  xs.filterMap (fun entry => if entry.1 = name then some entry.2 else none)
+
+def citedConflicts : List Declaration → List RangeIssue
+  | [] => []
+  | base :: rest => (rangeConflicts (base :: rest)).map (fun item => (item, base))
+
+/-- At any cut in the scan, a package's remaining diagnostics are exactly
+    those of the independent single-package model with its saved baseline
+    prepended. List equality preserves order, repeats and both locations. -/
+theorem scan_projection (name : String) (entries : List (String × Declaration)) (first : Baselines) :
+    forPackage name (scanRanges first entries) =
+      citedConflicts ((first name).toList ++ forPackage name entries) := by
+  induction entries generalizing first with
+  | nil =>
+    cases first name <;> simp [scanRanges, forPackage, citedConflicts, rangeConflicts, conflictsWith]
+  | cons entry rest ih =>
+    obtain ⟨key, item⟩ := entry
+    unfold forPackage at ih ⊢
+    by_cases same : key = name
+    · subst key
+      cases h : first name with
+      | none => simp [scanRanges, h, ih]
+      | some base =>
+        by_cases eq : item.2 = base.2 <;>
+          simp [scanRanges, h, ih, citedConflicts, rangeConflicts, conflictsWith, eq]
+    · cases h : first key with
+      | none => simp [scanRanges, h, same, Ne.symm same, ih]
+      | some base =>
+        by_cases eq : item.2 = base.2 <;> simp [scanRanges, h, eq, same, ih]
+
+theorem interleaved_conflicts (name : String) (entries : List (String × Declaration)) :
+    forPackage name (scanRanges (fun _ => none) entries) =
+      citedConflicts (forPackage name entries) := by
+  simpa using scan_projection name entries (fun _ => none)
+
+/-- Projection alone would permit regrouping errors by package. The offending
+    occurrences must also form a subsequence of the original traversal. -/
+theorem scan_preserves_order (entries : List (String × Declaration)) (first : Baselines) :
+    ((scanRanges first entries).map (fun issue => (issue.1, issue.2.1))).Sublist entries := by
+  induction entries generalizing first with
+  | nil => exact .slnil
+  | cons entry rest ih =>
+    obtain ⟨key, item⟩ := entry
+    rw [scanRanges]
+    split
+    · exact .cons _ (ih _)
+    · split
+      · exact .cons _ (ih _)
+      · exact .cons_cons _ (ih _)
+
 end ExampleChecks

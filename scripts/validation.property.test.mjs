@@ -166,6 +166,86 @@ it('property: each package keeps its original baseline through interleaved decla
 	}
 })
 
+it('exhaustive: interleaved conflicts cite the first valid occurrence of their own package in scan order', () => {
+	// Four sites, two names per site. Vary all eight slots independently (4^8).
+	// Keep traversal order explicit, including opposite key orders within sections.
+	const slots = [
+		['z', 'dependencies', 'tevm'],
+		['z', 'dependencies', '@tevm/node'],
+		['z', 'optionalDependencies', '@tevm/node'],
+		['z', 'optionalDependencies', 'tevm'],
+		['a', 'devDependencies', '@tevm/node'],
+		['a', 'devDependencies', 'tevm'],
+		['a', 'peerDependencies', 'tevm'],
+		['a', 'peerDependencies', '@tevm/node'],
+	]
+	// Leading zeros invalidate numeric prerelease identifiers, but distinguish
+	// two valid build strings. Classify these fixtures independently of the parser.
+	const choices = [
+		{},
+		{ raw: '^1.0.0-rc.01+01' },
+		{ raw: ' \t^1.0.0-rc.1+01 ', normalized: '^1.0.0-rc.1+01' },
+		{ raw: '^1.0.0-rc.1+1', normalized: '^1.0.0-rc.1+1' },
+	]
+	for (let mask = 0; mask < choices.length ** slots.length; mask++) {
+		const vector = mask.toString(choices.length).padStart(slots.length, '0')
+		// Manifest iteration follows the caller, section iteration follows policy.
+		const manifests = new Map([
+			['z', { optionalDependencies: {}, dependencies: {} }],
+			['a', { peerDependencies: {}, devDependencies: {} }],
+		])
+		const valid = []
+		for (const [i, [dir, section, name]] of slots.entries()) {
+			const { raw, normalized } = choices[Number(vector[i])]
+			if (raw !== undefined) manifests.get(dir)[section][name] = raw
+			if (normalized !== undefined) valid.push({ dir, section, name, range: normalized })
+		}
+		// A batch oracle searches the whole input for each occurrence. It has no
+		// mutable baseline that a later agreement or conflict could overwrite.
+		const expected = []
+		for (const { dir, section, name, range } of valid) {
+			const first = valid.find((item) => item.name === name)
+			if (range !== first.range) {
+				expected.push(
+					`apps/${dir}/package.json: ${section}.${name} uses ${range}, expected ${first.range} from apps/${first.dir}/${first.section}`,
+				)
+			}
+		}
+		assert.deepEqual(checkTevmRangeConsistency(manifests), expected, `range choices ${vector}`)
+	}
+})
+
+it('repairing the earliest malformed range moves the baseline and can introduce new conflicts', () => {
+	const deps = {
+		dependencies: { '@tevm/node': ['^2'], '@tevmish/node': '^7' },
+		devDependencies: { '@tevm/node': '^1' },
+	}
+	const manifests = [
+		['a', deps],
+		[
+			'b',
+			{
+				peerDependencies: { '@tevm/node': '^2', '@tevmish/node': '^8' },
+				optionalDependencies: { '@tevm/node': '^1' },
+			},
+		],
+	]
+	assert.deepEqual(diagnostics(deps), [
+		'apps/a/package.json: dependencies.@tevm/node must use a published caret range',
+		'apps/a/package.json: dependencies.@tevm/node has empty/non-string version range',
+	])
+	assert.deepEqual(checkTevmRangeConsistency(manifests), [
+		'apps/b/package.json: peerDependencies.@tevm/node uses ^2, expected ^1 from apps/a/devDependencies',
+	])
+
+	deps.dependencies['@tevm/node'] = ' ^2 '
+	assert.deepEqual(diagnostics(deps), [])
+	assert.deepEqual(checkTevmRangeConsistency(manifests), [
+		'apps/a/package.json: devDependencies.@tevm/node uses ^1, expected ^2 from apps/a/dependencies',
+		'apps/b/package.json: optionalDependencies.@tevm/node uses ^1, expected ^2 from apps/a/dependencies',
+	])
+})
+
 it('property: successive valid repairs remove exactly the affected range diagnostics', () => {
 	const pick = draw(17)
 	for (let i = 0; i < trialCount; i++) {
