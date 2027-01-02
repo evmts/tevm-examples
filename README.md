@@ -112,6 +112,8 @@ The [command tests](scripts/verify-examples.test.mjs) check filtered pnpm comman
 
 The [example validator tests](scripts/validation.test.mjs) check how the workspace reads JSON with comments. A line comment can end at a carriage return or at the end of the file. The [property tests](scripts/validation.property.test.mjs) check that adding comments between nested objects cannot hide a missing comma.
 
+The validator remembers the first valid range for each package across all apps. A later conflict points to that first declaration, even when another package appears between them. Fixing an earlier malformed range can therefore change which declaration a conflict cites. The property tests check this behavior across 65,536 combinations.
+
 Run from the repository root.
 
 ```sh
